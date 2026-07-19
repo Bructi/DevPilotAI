@@ -6,7 +6,7 @@ const { UserRole, Role } = require('../models/sqlite/index');
 const { sendEmail } = require('../utils/email.service');
 
 
-// ─── Get All Projects (for user) ─────────────────────────────────────────────
+
 exports.getProjects = async (req, res) => {
   try {
     const { status, category, search, page = 1, limit = 20, sort = '-createdAt' } = req.query;
@@ -33,7 +33,7 @@ exports.getProjects = async (req, res) => {
   }
 };
 
-// ─── Get Single Project ───────────────────────────────────────────────────────
+
 exports.getProject = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id);
@@ -44,7 +44,7 @@ exports.getProject = async (req, res) => {
   }
 };
 
-// ─── Create Project ───────────────────────────────────────────────────────────
+
 exports.createProject = async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -63,7 +63,7 @@ exports.createProject = async (req, res) => {
       entity_name: project.name,
     });
 
-    // MySQL UserRole synchronization for owner
+    
     const mysqlRole = await Role.findOne({ where: { name: 'admin' } });
     if (mysqlRole) {
       await UserRole.create({
@@ -73,7 +73,7 @@ exports.createProject = async (req, res) => {
       });
     }
 
-    // Emit socket event
+    
     const io = req.app.get('io');
     io?.emit('project:created', { project });
 
@@ -83,7 +83,7 @@ exports.createProject = async (req, res) => {
   }
 };
 
-// ─── Update Project ───────────────────────────────────────────────────────────
+
 exports.updateProject = async (req, res) => {
   try {
     const project = await Project.findByIdAndUpdate(
@@ -111,7 +111,7 @@ exports.updateProject = async (req, res) => {
   }
 };
 
-// ─── Delete Project (soft) ────────────────────────────────────────────────────
+
 exports.deleteProject = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id);
@@ -125,7 +125,7 @@ exports.deleteProject = async (req, res) => {
   }
 };
 
-// ─── Add Member to Project ────────────────────────────────────────────────────
+
 exports.addMember = async (req, res) => {
   try {
     const { user_id, role = 'developer' } = req.body;
@@ -138,7 +138,7 @@ exports.addMember = async (req, res) => {
     project.members.push({ user_id, role });
     await project.save();
 
-    // MySQL UserRole synchronization
+    
     const mysqlRole = await Role.findOne({ where: { name: role } });
     if (mysqlRole) {
       await UserRole.create({
@@ -148,7 +148,7 @@ exports.addMember = async (req, res) => {
       });
     }
 
-    // Fetch user to send email
+    
     const user = await User.findByPk(user_id);
     if (user) {
       const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
@@ -175,7 +175,7 @@ exports.addMember = async (req, res) => {
   }
 };
 
-// ─── Remove Member ─────────────────────────────────────────────────────────────
+
 exports.removeMember = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -186,7 +186,7 @@ exports.removeMember = async (req, res) => {
     project.members = project.members.filter(m => m.user_id !== userId);
     await project.save();
 
-    // MySQL UserRole synchronization
+    
     await UserRole.destroy({
       where: {
         user_id: userId,
@@ -200,7 +200,7 @@ exports.removeMember = async (req, res) => {
   }
 };
 
-// ─── Project Stats ─────────────────────────────────────────────────────────────
+
 exports.getProjectStats = async (req, res) => {
   try {
     const projectId = req.params.id;
@@ -224,7 +224,7 @@ exports.getProjectStats = async (req, res) => {
   }
 };
 
-// ─── Get Project Members ───────────────────────────────────────────────────────
+
 exports.getProjectMembers = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id);
@@ -257,7 +257,7 @@ exports.getProjectMembers = async (req, res) => {
   }
 };
 
-// ─── Project Activity Log ──────────────────────────────────────────────────────
+
 exports.getActivity = async (req, res) => {
   try {
     const logs = await ActivityLog.find({ project_id: req.params.id })
@@ -269,7 +269,7 @@ exports.getActivity = async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch activity log' });
   }
 };
-// ─── Import Project from GitHub ──────────────────────────────────────────────
+
 exports.importFromGitHub = async (req, res) => {
   try {
     const { full_name } = req.body;
@@ -277,7 +277,7 @@ exports.importFromGitHub = async (req, res) => {
 
     const userId = req.user.userId;
 
-    // Get user's GitHub PAT
+    
     const user = await User.findByPk(userId, { attributes: ['github_pat', 'github_username'] });
     if (!user?.github_pat) return res.status(400).json({ error: 'GitHub not connected. Please connect GitHub first in your profile.' });
 
@@ -287,7 +287,7 @@ exports.importFromGitHub = async (req, res) => {
       Accept: 'application/vnd.github+json',
     };
 
-    // Fetch full repo info
+    
     const ghRes = await fetch(`https://api.github.com/repos/${full_name}`, { headers: ghHeaders });
     if (!ghRes.ok) {
       const err = await ghRes.json().catch(() => ({}));
@@ -295,14 +295,14 @@ exports.importFromGitHub = async (req, res) => {
     }
     const repo = await ghRes.json();
 
-    // Fetch languages breakdown
+    
     let languages = {};
     try {
       const langRes = await fetch(repo.languages_url, { headers: ghHeaders });
       languages = langRes.ok ? await langRes.json() : {};
     } catch (_) {}
 
-    // ── Smart field mapping ─────────────────────────────────────────────────
+    
     const LANG_CATEGORY = {
       JavaScript: 'web', TypeScript: 'web', HTML: 'web', CSS: 'web', Vue: 'web', Svelte: 'web',
       Python: 'api', Ruby: 'api', PHP: 'api', Go: 'api', Java: 'api', 'C#': 'api', Kotlin: 'api',
@@ -319,28 +319,28 @@ exports.importFromGitHub = async (req, res) => {
       primaryLang,
       ...Object.keys(languages).filter(l => l !== primaryLang).slice(0, 4),
       ...(repo.topics || []).slice(0, 5),
-    ].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i); // dedupe
+    ].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i); 
 
     const tags = (repo.topics || []).slice(0, 8);
 
-    // Detect project status
+    
     const lastPush = new Date(repo.pushed_at);
     const daysSincePush = (Date.now() - lastPush.getTime()) / (1000 * 60 * 60 * 24);
     const status = repo.archived ? 'completed'
       : daysSincePush > 180 ? 'paused'
       : 'development';
 
-    // Detect icon from category
+    
     const CATEGORY_ICON = { web: '🌐', mobile: '📱', api: '⚡', ml_ai: '🤖', data: '🗄️', devops: '🚀', other: '📁' };
     const icon = CATEGORY_ICON[category] || '📁';
 
-    // Check if already imported
+    
     const existing = await Project.findOne({ 'github_repo.full_name': full_name, is_deleted: false });
     if (existing) {
       return res.status(409).json({ error: `This repo is already imported as project "${existing.name}"`, project_id: existing._id });
     }
 
-    // Fetch README for description
+    
     let readmeContent = '';
     try {
       const readmeRes = await fetch(`https://api.github.com/repos/${full_name}/readme`, {
@@ -351,7 +351,7 @@ exports.importFromGitHub = async (req, res) => {
       }
     } catch (_) {}
 
-    // Create project
+    
     const project = await Project.create({
       name: repo.name,
       short_description: repo.description || `Imported from GitHub: ${full_name}`,
@@ -386,7 +386,7 @@ exports.importFromGitHub = async (req, res) => {
       entity_name: project.name,
     });
 
-    // MySQL UserRole sync
+    
     const mysqlRole = await Role.findOne({ where: { name: 'admin' } });
     if (mysqlRole) {
       await UserRole.create({ user_id: userId, project_id: project._id.toString(), role_id: mysqlRole.id });

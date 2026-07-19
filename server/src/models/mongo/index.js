@@ -30,7 +30,7 @@ const sprintSchema = new mongoose.Schema({
   is_deleted: { type: Boolean, default: false },
 }, { timestamps: true });
 
-// Chat Message
+
 const chatMessageSchema = new mongoose.Schema({
   project_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', index: true },
   team_id: { type: String, index: true },
@@ -47,7 +47,7 @@ const chatMessageSchema = new mongoose.Schema({
   is_deleted: { type: Boolean, default: false },
 }, { timestamps: true });
 
-// Notification
+
 const notificationSchema = new mongoose.Schema({
   user_id: { type: String, required: true, index: true },
   type: {
@@ -65,7 +65,7 @@ const notificationSchema = new mongoose.Schema({
   from_user_id: { type: String, default: null },
 }, { timestamps: true });
 
-// Activity Log
+
 const activityLogSchema = new mongoose.Schema({
   project_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', default: null, index: true },
   user_id: { type: String, required: true },
@@ -77,7 +77,7 @@ const activityLogSchema = new mongoose.Schema({
   ip_address: { type: String, default: null },
 }, { timestamps: true });
 
-// AI Conversation
+
 const aiConversationSchema = new mongoose.Schema({
   project_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', default: null },
   user_id: { type: String, required: true, index: true },
@@ -93,7 +93,7 @@ const aiConversationSchema = new mongoose.Schema({
   is_archived: { type: Boolean, default: false },
 }, { timestamps: true });
 
-// Document (AI-generated)
+
 const documentSchema = new mongoose.Schema({
   project_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', required: true, index: true },
   created_by: { type: String, required: true },
@@ -108,11 +108,11 @@ const documentSchema = new mongoose.Schema({
   is_deleted: { type: Boolean, default: false },
 }, { timestamps: true });
 
-// Team Whiteboard (Excalidraw elements)
+
 const teamWhiteboardSchema = new mongoose.Schema({
   team_id: { type: String, required: true, index: true, unique: true },
-  elements: { type: mongoose.Schema.Types.Mixed, default: [] }, // Excalidraw elements array
-  appState: { type: mongoose.Schema.Types.Mixed, default: {} }, // ViewState, scroll etc.
+  elements: { type: mongoose.Schema.Types.Mixed, default: [] }, 
+  appState: { type: mongoose.Schema.Types.Mixed, default: {} }, 
 }, { timestamps: true });
 
 module.exports = {

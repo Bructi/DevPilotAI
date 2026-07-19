@@ -6,10 +6,10 @@ import { useAuthStore, useUIStore, useProjectStore } from './store';
 import { projectAPI } from './services/api';
 import { Loader2 } from 'lucide-react';
 
-// Layouts
+
 import AppLayout from './components/layout/AppLayout';
 
-// Pages
+
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
@@ -41,7 +41,7 @@ const queryClient = new QueryClient({
   },
 });
 
-// Protected Route Component
+
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuthStore();
   return isAuthenticated ? children : <Navigate to="/login" replace />;
@@ -52,7 +52,7 @@ const PublicRoute = ({ children }) => {
   return isAuthenticated ? <Navigate to="/dashboard" replace /> : children;
 };
 
-// Project Layout (Ensures project data is loaded)
+
 const ProjectLayout = () => {
   const { projectId } = useParams();
   const { setCurrentProject } = useProjectStore();
@@ -109,7 +109,7 @@ export default function App() {
           }}
         />
         <Routes>
-          {/* Public */}
+          {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
@@ -117,7 +117,7 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
 
-          {/* Protected App Routes */}
+          {
           <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="teams" element={<TeamsPage />} />

@@ -8,7 +8,7 @@ const projectSchema = new mongoose.Schema({
   icon: { type: String, default: '🚀' },
   color: { type: String, default: '#6366f1' },
 
-  owner_id: { type: String, required: true }, // MySQL user UUID
+  owner_id: { type: String, required: true }, 
   team_id: { type: String, default: null },
   members: [{
     user_id: { type: String, required: true },
@@ -45,7 +45,7 @@ const projectSchema = new mongoose.Schema({
   tech_stack: [{ type: String }],
   repository_url: { type: String, default: null },
   github_repo: {
-    full_name: { type: String, default: null },   // e.g. "owner/repo"
+    full_name: { type: String, default: null },   
     url: { type: String, default: null },
     clone_url: { type: String, default: null },
     default_branch: { type: String, default: null },
@@ -56,7 +56,7 @@ const projectSchema = new mongoose.Schema({
     language: { type: String, default: null },
     topics: [{ type: String }],
     connected: { type: Boolean, default: true },
-    // legacy fields kept for backward compat
+    
     owner: { type: String, default: null },
     repo: { type: String, default: null },
   },
@@ -65,7 +65,7 @@ const projectSchema = new mongoose.Schema({
   settings: {
     is_public: { type: Boolean, default: false },
     allow_guest_view: { type: Boolean, default: false },
-    sprint_duration: { type: Number, default: 14 }, // days
+    sprint_duration: { type: Number, default: 14 }, 
     working_days: { type: [Number], default: [1, 2, 3, 4, 5] },
     story_points_enabled: { type: Boolean, default: true },
   },

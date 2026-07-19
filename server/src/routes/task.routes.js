@@ -5,7 +5,7 @@ const { authenticate } = require('../middleware/auth.middleware');
 
 router.use(authenticate);
 
-// Project-level task routes: /api/projects/:projectId/tasks
+
 router.get('/board', taskController.getKanbanBoard);
 router.get('/', taskController.getTasks);
 router.post('/', taskController.createTask);

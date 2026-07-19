@@ -7,14 +7,14 @@ const api = axios.create({
   timeout: 120000,
 });
 
-// Request interceptor — attach token
+
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Response interceptor — handle token refresh
+
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -63,7 +63,7 @@ api.interceptors.response.use(
 
 export default api;
 
-// ─── API Services ─────────────────────────────────────────────────────────────
+
 export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
@@ -141,12 +141,12 @@ export const userAPI = {
   search: (q) => api.get('/users/search', { params: { q } }),
   getProfile: () => api.get('/users/profile'),
   updateProfile: (data) => api.put('/users/profile', data),
-  // GitHub Integration
+  
   connectGithub: (pat) => api.post('/users/integrations/github', { pat }),
   getGithubData: () => api.get('/users/integrations/github'),
   getGithubRepos: () => api.get('/users/integrations/github/repos'),
   disconnectGithub: () => api.delete('/users/integrations/github'),
-  // Jira Integration
+  
   connectJira: (data) => api.post('/users/integrations/jira', data),
   getJiraData: () => api.get('/users/integrations/jira'),
   getJiraProjects: () => api.get('/users/integrations/jira/projects'),

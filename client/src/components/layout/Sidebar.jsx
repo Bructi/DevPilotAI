@@ -41,7 +41,7 @@ export default function Sidebar() {
   const location = useLocation();
   const params = useParams();
 
-  // Detect if we're in a project
+  
   const projectId = location.pathname.match(/\/projects\/([^/]+)/)?.[1];
 
   const handleLogout = async () => {
@@ -72,7 +72,7 @@ export default function Sidebar() {
 
   return (
     <aside style={sidebarStyle}>
-      {/* Logo */}
+      {
       <div style={{ 
         padding: sidebarCollapsed ? '20px 0' : '20px 16px', 
         borderBottom: '1px solid var(--border-color)', 
@@ -98,16 +98,16 @@ export default function Sidebar() {
         </button>
       </div>
 
-      {/* Nav content */}
+      {
       <div style={{ flex: 1, padding: '12px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {/* Main nav */}
+        {
         <NavSection label="Main" collapsed={sidebarCollapsed}>
           {navMain.map(item => (
             <SidebarNavItem key={item.to} {...item} collapsed={sidebarCollapsed} />
           ))}
         </NavSection>
 
-        {/* Quick action - new project */}
+        {
         {!sidebarCollapsed && (
           <button
             onClick={() => navigate('/projects?new=true')}
@@ -119,7 +119,7 @@ export default function Sidebar() {
           </button>
         )}
 
-        {/* Project nav */}
+        {
         {projectId && (
           <NavSection label="Project" collapsed={sidebarCollapsed}>
             {navProject(projectId).map(item => (
@@ -128,7 +128,7 @@ export default function Sidebar() {
           </NavSection>
         )}
 
-        {/* AI badge */}
+        {
         {!sidebarCollapsed && (
           <div style={{ margin: '8px 4px', padding: '12px 14px', background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08))', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
@@ -140,13 +140,13 @@ export default function Sidebar() {
         )}
       </div>
 
-      {/* User Profile + Bottom nav */}
+      {
       <div style={{ padding: '8px 8px', borderTop: '1px solid var(--border-color)' }}>
         {navBottom.map(item => (
           <SidebarNavItem key={item.to} {...item} collapsed={sidebarCollapsed} />
         ))}
 
-        {/* User info */}
+        {
         <div style={{ marginTop: 8, padding: sidebarCollapsed ? '8px 4px' : '10px 12px', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg-glass)' }}>
           <div className="avatar avatar-sm" style={{ flexShrink: 0 }}>
             {user?.avatar && user.avatar.length > 500 ? <img src={user.avatar} style={{ width: '100%', height: '100%', borderRadius: '50%' }} onError={(e) => e.target.style.display = 'none'} /> : (user?.name?.[0]?.toUpperCase() || 'U')}

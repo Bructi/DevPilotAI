@@ -19,7 +19,7 @@ router.post('/:id/members', projectController.addMember);
 router.get('/:id/members', projectController.getProjectMembers);
 router.delete('/:id/members/:userId', projectController.removeMember);
 
-// ─── Nested Task Routes (/api/projects/:projectId/tasks) ──────────────────────
+
 router.get('/:projectId/tasks/board', taskController.getKanbanBoard);
 router.get('/:projectId/tasks', taskController.getTasks);
 router.post('/:projectId/tasks', taskController.createTask);

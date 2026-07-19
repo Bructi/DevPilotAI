@@ -1,8 +1,8 @@
-// Stub routes - will be implemented in Phase 2/3
+
 const express = require('express');
 const { authenticate } = require('../middleware/auth.middleware');
 
-// Sprint Routes - mounted at /api/sprints
+
 const sprintRouter = express.Router();
 sprintRouter.use(authenticate);
 const { Sprint } = require('../models/mongo/index');
@@ -61,7 +61,7 @@ sprintRouter.post('/:projectId/:sprintId/estimate', async (req, res) => {
     if (!response.ok) throw new Error('AI estimation failed');
     const data = await response.json();
     
-    // Parse the JSON block from markdown if present
+    
     let jsonStr = data.reply;
     if (jsonStr.includes('\`\`\`json')) {
       jsonStr = jsonStr.split('\`\`\`json')[1].split('\`\`\`')[0];
@@ -71,7 +71,7 @@ sprintRouter.post('/:projectId/:sprintId/estimate', async (req, res) => {
     
     const parsed = JSON.parse(jsonStr.trim());
     
-    // Update tasks
+    
     for (const est of parsed.estimates) {
       await Task.findByIdAndUpdate(est.id, { story_points: est.points });
     }
@@ -84,7 +84,7 @@ sprintRouter.post('/:projectId/:sprintId/estimate', async (req, res) => {
 });
 
 
-// Team Routes
+
 const teamRouter = express.Router();
 teamRouter.use(authenticate);
 const { Team, TeamMember } = require('../models/sqlite/index');
@@ -128,7 +128,7 @@ teamRouter.post('/:teamId/members', async (req, res) => {
   try {
     const { Notification } = require('../models/mongo/index');
     
-    // Check if already a member/invited
+    
     const existing = await TeamMember.findOne({ where: { team_id: req.params.teamId, user_id: req.body.user_id } });
     if (existing) {
       return res.status(400).json({ error: 'User is already a member or has a pending invite' });
@@ -194,7 +194,7 @@ teamRouter.delete('/:teamId', async (req, res) => {
     const team = await Team.findOne({ where: { id: req.params.teamId, owner_id: req.user.userId } });
     if (!team) return res.status(404).json({ error: 'Team not found or unauthorized' });
     await team.destroy();
-    // Also delete members
+    
     await TeamMember.destroy({ where: { team_id: req.params.teamId } });
     res.json({ message: 'Team deleted' });
   } catch(e) { res.status(500).json({ error: e.message }); }
@@ -202,7 +202,7 @@ teamRouter.delete('/:teamId', async (req, res) => {
 
 teamRouter.put('/:teamId/members/:userId', async (req, res) => {
   try {
-    // Check if requester is owner/admin
+    
     const requester = await TeamMember.findOne({ where: { team_id: req.params.teamId, user_id: req.user.userId } });
     if (!requester || (requester.role !== 'owner' && requester.role !== 'admin')) {
       return res.status(403).json({ error: 'Unauthorized to change roles' });
@@ -228,7 +228,7 @@ teamRouter.delete('/:teamId/members/:userId', async (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
-// Team Chat Routes
+
 teamRouter.get('/:teamId/chat', async (req, res) => {
   try {
     const { ChatMessage } = require('../models/mongo/index');
@@ -236,7 +236,7 @@ teamRouter.get('/:teamId/chat', async (req, res) => {
     const messages = await ChatMessage.find({ team_id: req.params.teamId, is_deleted: false })
       .sort('-createdAt').skip((page - 1) * limit).limit(Number(limit)).lean();
       
-    // Attach user info to messages
+    
     const userIds = [...new Set(messages.map(m => m.sender_id))];
     const users = await User.findAll({ where: { id: userIds }, attributes: ['id', 'name', 'avatar'] });
     const msgsWithUsers = messages.map(m => {
@@ -257,16 +257,16 @@ teamRouter.post('/:teamId/chat', async (req, res) => {
       sender_id: req.user.userId,
     });
     
-    // Attach user info to the returned message
+    
     const user = await User.findOne({ where: { id: req.user.userId }, attributes: ['id', 'name', 'avatar'] });
     const msgWithUser = { ...message.toJSON(), sender_name: user?.name || 'Unknown', sender_avatar: user?.avatar };
     
     const io = req.app.get('io');
     
-    // Broadcast the message itself
+    
     io?.to(`team:${req.params.teamId}:chat`).emit('chat:message', { message: msgWithUser });
     
-    // Fetch all other team members to notify them
+    
     const team = await Team.findByPk(req.params.teamId);
     const members = await TeamMember.findAll({ where: { team_id: req.params.teamId } });
     
@@ -287,7 +287,7 @@ teamRouter.post('/:teamId/chat', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Team Whiteboard Routes
+
 teamRouter.get('/:teamId/whiteboard', async (req, res) => {
   try {
     const { TeamWhiteboard } = require('../models/mongo/index');
@@ -315,7 +315,7 @@ teamRouter.put('/:teamId/whiteboard', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Chat Routes
+
 const chatRouter = express.Router({ mergeParams: true });
 chatRouter.use(authenticate);
 const { ChatMessage } = require('../models/mongo/index');
@@ -337,7 +337,7 @@ chatRouter.post('/:projectId', async (req, res) => {
   res.status(201).json({ message });
 });
 
-// Notification Routes
+
 const notificationRouter = express.Router();
 notificationRouter.use(authenticate);
 const { Notification } = require('../models/mongo/index');
@@ -374,7 +374,7 @@ notificationRouter.patch('/:id/read', async (req, res) => {
   }
 });
 
-// User Routes
+
 const userRouter = express.Router();
 userRouter.use(authenticate);
 const UserModel = require('../models/sqlite/User.model');
@@ -402,12 +402,12 @@ userRouter.put('/profile', async (req, res) => {
   res.json({ user: user.toSafeObject() });
 });
 
-// GitHub Integration
+
 userRouter.post('/integrations/github', async (req, res) => {
   try {
     const { pat } = req.body;
     if (!pat) return res.status(400).json({ error: 'GitHub PAT is required' });
-    // Fetch user info from GitHub
+    
     const ghRes = await fetch('https://api.github.com/user', {
       headers: { Authorization: `Bearer ${pat}`, 'User-Agent': 'DevPilot-AI', Accept: 'application/vnd.github+json' },
     });
@@ -483,7 +483,7 @@ userRouter.delete('/integrations/github', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Jira Integration
+
 userRouter.post('/integrations/jira', async (req, res) => {
   try {
     const { jira_url, jira_email, jira_token } = req.body;
@@ -540,7 +540,7 @@ userRouter.delete('/integrations/jira', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Analytics Routes
+
 const analyticsRouter = express.Router();
 analyticsRouter.use(authenticate);
 const Project = require('../models/mongo/Project.model');
@@ -562,7 +562,7 @@ analyticsRouter.get('/project/:projectId/burndown', async (req, res) => {
   res.json({ sprints });
 });
 
-// File Routes
+
 const fileRouter = express.Router();
 fileRouter.use(authenticate);
 fileRouter.get('/', (req, res) => res.json({ files: [] }));

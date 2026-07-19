@@ -20,7 +20,7 @@ const User = sequelize.define('User', {
   },
   password_hash: {
     type: DataTypes.STRING(255),
-    allowNull: true, // null for Google OAuth users
+    allowNull: true, 
   },
   avatar: {
     type: DataTypes.TEXT('long'),

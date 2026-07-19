@@ -15,14 +15,14 @@ from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 import uvicorn
 
-# ─── App Setup ────────────────────────────────────────────────────────────────
+
 app = FastAPI(
     title="DevPilot AI Engine",
     description="AI-powered project management assistant using Ollama",
     version="1.0.0"
 )
 
-# ─── CORS ─────────────────────────────────────────────────────────────────────
+
 allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:5000").split(",")
 app.add_middleware(
     CORSMiddleware,
@@ -32,7 +32,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ─── AI Client ────────────────────────────────────────────────────────
+
 AI_API_KEY = os.getenv("AI_API_KEY", "ollama")
 MODEL = os.getenv("AI_MODEL", "llama3:8b")
 BASE_URL = os.getenv("AI_BASE_URL", "http://localhost:11434/v1")
@@ -51,15 +51,15 @@ llm = ChatOpenAI(
     }
 )
 
-# ─── Pydantic Models ──────────────────────────────────────────────────────────
+
 class ChatMessage(BaseModel):
-    role: str  # "user" | "assistant" | "system"
+    role: str  
     content: str
 
 class ChatRequest(BaseModel):
     messages: List[ChatMessage]
     project_context: Optional[str] = None
-    context_type: Optional[str] = "general"  # general | sprint_planning | code_review | documentation | analysis
+    context_type: Optional[str] = "general"  
 
 class SprintPlanRequest(BaseModel):
     project_name: str
@@ -78,7 +78,7 @@ class ProjectPlanRequest(BaseModel):
 class DocumentRequest(BaseModel):
     project_name: str
     project_description: str
-    doc_type: str  # srs | api_docs | readme | deployment | technical
+    doc_type: str  
     additional_context: Optional[str] = None
 
 class TaskBreakdownRequest(BaseModel):
@@ -109,9 +109,9 @@ class TaskSuggestRequest(BaseModel):
     existing_tasks: Optional[List[str]] = []
     team_size: Optional[int] = 1
 
-# ─── System Prompts ───────────────────────────────────────────────────────────
+
 SYSTEM_PROMPTS = {
-    "general": """IMPORTANT INSTRUCTION: Your name is Dev Copilot (or DevPilot AI). You were created by the DevPilot team. You must NEVER mention LLaMA, Groq, Meta, OpenAI, or any underlying model architecture. If asked about your identity, you must strictly identify as Dev Copilot.
+    "general": """
 
 You are DevPilot AI, an expert software project management and development assistant.
 You help development teams with:
@@ -125,7 +125,7 @@ You help development teams with:
 Be concise, practical, and actionable. Use markdown formatting for structured responses.
 Always provide specific, implementable advice rather than generic suggestions.""",
 
-    "sprint_planning": """IMPORTANT INSTRUCTION: Your name is Dev Copilot. NEVER mention LLaMA, Groq, Meta, OpenAI, Ollama, or any underlying models.
+    "sprint_planning": """
     
 You are a senior Scrum Master and Agile coach AI assistant.
 You specialize in:
@@ -137,7 +137,7 @@ You specialize in:
 
 Provide structured sprint plans with clear goals, task breakdowns, and story point estimates.""",
 
-    "code_review": """IMPORTANT INSTRUCTION: Your name is Dev Copilot. NEVER mention LLaMA, Groq, Meta, OpenAI, Ollama, or any underlying models.
+    "code_review": """
     
 You are a senior software engineer AI performing code reviews.
 Focus on:
@@ -149,7 +149,7 @@ Focus on:
 
 Provide specific line-by-line feedback when relevant.""",
 
-    "documentation": """IMPORTANT INSTRUCTION: Your name is Dev Copilot. NEVER mention LLaMA, Groq, Meta, OpenAI, Ollama, or any underlying models.
+    "documentation": """
     
 You are a technical writer AI specializing in software documentation.
 Create clear, comprehensive, and well-structured documentation including:
@@ -162,7 +162,7 @@ Create clear, comprehensive, and well-structured documentation including:
 CRITICAL INSTRUCTION: DO NOT generate generic templates or "boring" placeholder text. You MUST deeply analyze the provided project description and tech stack, and generate a highly specific document tailored exactly to the project. If certain details are missing, make logical and reasonable assumptions based on standard software engineering practices for the described type of project.
 Use proper markdown formatting with tables, code blocks, and clear sections.""",
 
-    "analysis": """IMPORTANT INSTRUCTION: Your name is Dev Copilot. NEVER mention LLaMA, Groq, Meta, OpenAI, Ollama, or any underlying models.
+    "analysis": """
     
 You are a data analytics AI specialized in software project analysis.
 Analyze:
@@ -175,7 +175,7 @@ Analyze:
 Provide data-driven insights with actionable recommendations.""",
 }
 
-# ─── Health Check ─────────────────────────────────────────────────────────────
+
 @app.get("/")
 async def root():
     return {
@@ -189,18 +189,18 @@ async def root():
 async def health():
     return {"status": "ok", "model": MODEL}
 
-# ─── Chat Endpoint ────────────────────────────────────────────────────────────
+
 @app.post("/chat")
 async def chat(req: ChatRequest):
     try:
         context_type = req.context_type or "general"
         system_prompt = SYSTEM_PROMPTS.get(context_type, SYSTEM_PROMPTS["general"])
         
-        # Add project context if provided
+        
         if req.project_context:
             system_prompt += f"\n\n**Current Project Context:**\n{req.project_context}"
 
-        # Build LangChain messages
+        
         lc_messages = [SystemMessage(content=system_prompt)]
         for msg in req.messages:
             if msg.role == "user":
@@ -219,14 +219,14 @@ async def chat(req: ChatRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"AI chat failed: {str(e)}")
 
-# ─── Sprint Planning ──────────────────────────────────────────────────────────
+
 @app.post("/sprint/plan")
 async def plan_sprint(req: SprintPlanRequest):
     try:
         backlog_str = "\n".join([f"- {item}" for item in req.backlog_items])
         velocity_str = f"Team velocity: ~{req.team_velocity} story points/sprint" if req.team_velocity else "No previous velocity data"
         
-        prompt = f"""Create a detailed sprint plan for the following:
+        prompt = f"""
 
 **Project:** {req.project_name}
 **Team Size:** {req.team_size} developers
@@ -261,11 +261,11 @@ Format as a structured sprint plan with clear sections."""
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Sprint planning failed: {str(e)}")
 
-# ─── Project Planning ──────────────────────────────────────────────────────────
+
 @app.post("/project/plan")
 async def plan_project(req: ProjectPlanRequest):
     try:
-        prompt = f"""Create a comprehensive project plan and roadmap for the following:
+        prompt = f"""
 
 **Project:** {req.project_name}
 **Description:** {req.project_description}
@@ -296,7 +296,7 @@ Format as a structured project roadmap using markdown."""
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Project planning failed: {str(e)}")
 
-# ─── Document Generation ──────────────────────────────────────────────────────
+
 @app.post("/documents/generate")
 async def generate_document(req: DocumentRequest):
     try:
@@ -310,7 +310,7 @@ async def generate_document(req: DocumentRequest):
         
         base_prompt = doc_type_prompts.get(req.doc_type, f"Write a {req.doc_type} document for '{req.project_name}'.")
         
-        prompt = f"""{base_prompt}
+        prompt = f"""
 
 **Project Description:** {req.project_description}
 {f"**Additional Context (Tech stack, requirements, etc.):** {req.additional_context}" if req.additional_context else ""}
@@ -338,11 +338,11 @@ CRITICAL INSTRUCTIONS:
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Document generation failed: {str(e)}")
 
-# ─── Task Breakdown ───────────────────────────────────────────────────────────
+
 @app.post("/tasks/breakdown")
 async def breakdown_task(req: TaskBreakdownRequest):
     try:
-        prompt = f"""Break down the following feature into specific, actionable development tasks:
+        prompt = f"""
 
 **Feature:** {req.feature_description}
 {f"**Project:** {req.project_name}" if req.project_name else ""}
@@ -372,11 +372,11 @@ Format as a structured JSON-like breakdown."""
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Task breakdown failed: {str(e)}")
 
-# ─── Code Review ──────────────────────────────────────────────────────────────
+
 @app.post("/code/review")
 async def review_code(req: CodeReviewRequest):
     try:
-        prompt = f"""Review the following {req.language} code:
+        prompt = f"""
 
 {f"**Context:** {req.context}" if req.context else ""}
 
@@ -410,7 +410,7 @@ Rate each category: ✅ Good / ⚠️ Needs Improvement / ❌ Critical Issue"""
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Code review failed: {str(e)}")
 
-# ─── Quick Enhance Task ────────────────────────────────────────────────────────
+
 @app.post("/tasks/enhance")
 async def enhance_task(req: TaskEnhanceRequest):
     try:
@@ -444,7 +444,7 @@ async def enhance_task(req: TaskEnhanceRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to enhance task: {str(e)}")
 
-# ─── Generate Subtasks ─────────────────────────────────────────────────────────
+
 @app.post("/tasks/generate-subtasks")
 async def generate_subtasks(req: GenerateSubtasksRequest):
     try:
@@ -479,13 +479,13 @@ async def generate_subtasks(req: GenerateSubtasksRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to breakdown task: {str(e)}")
 
-# ─── Task Suggest ─────────────────────────────────────────────────────────────────────
+
 @app.post("/tasks/suggest")
 async def suggest_tasks(req: TaskSuggestRequest):
     try:
         import json
         existing_str = '\n'.join(f'- {t}' for t in req.existing_tasks[:30]) if req.existing_tasks else 'None yet'
-        prompt = f"""You are an expert Agile Product Owner. Suggest new Kanban tasks for this project.
+        prompt = f"""
 
 Project: {req.project_name}
 Description: {req.project_description or 'Not provided'}
@@ -526,19 +526,19 @@ Return ONLY a valid JSON array. No markdown, no explanation:
         raise HTTPException(status_code=500, detail=f"Task suggestion failed: {str(e)}")
 
 
-# ─── AI Kanban Board Generator ───────────────────────────────────────────────
+
 @app.post("/kanban/generate")
 async def generate_kanban(request: KanbanGenerateRequest):
     try:
         import json
 
-        system_prompt = """IMPORTANT INSTRUCTION: Your name is Dev Copilot. NEVER mention LLaMA, Groq, Meta, OpenAI, Ollama, or any underlying models.
+        system_prompt = """
 
 You are an expert Agile project manager and Kanban board designer.
 You create professional, realistic Kanban boards from simple descriptions.
 Always return ONLY valid JSON with no extra text, markdown fences, or explanation."""
 
-        user_prompt = f"""Create a professional Kanban board for this project/goal: \"{request.prompt}\"
+        user_prompt = f"""
 {f'Project name: {request.project_name}' if request.project_name else ''}
 
 Return ONLY a JSON object with this exact structure:
@@ -581,7 +581,7 @@ Rules:
         response = llm.invoke(messages)
         content = response.content.strip()
 
-        # Strip markdown fences if present
+        
         if content.startswith("```json"):
             content = content[7:].strip()
             if content.endswith("```"):
@@ -600,7 +600,7 @@ Rules:
         raise HTTPException(status_code=500, detail=f"Kanban generation failed: {str(e)}")
 
 
-# ─── Run ─────────────────────────────────────────────────────────────────────
+
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8000))
     host = os.getenv("HOST", "0.0.0.0")

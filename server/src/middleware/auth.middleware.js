@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/sqlite/User.model');
 
-// ─── Authenticate JWT ─────────────────────────────────────────────────────────
+
 exports.authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -35,7 +35,7 @@ exports.authenticate = async (req, res, next) => {
   }
 };
 
-// ─── Optional Auth (doesn't fail if no token) ────────────────────────────────
+
 exports.optionalAuth = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -47,11 +47,11 @@ exports.optionalAuth = async (req, res, next) => {
         req.user = { userId: user.id, email: user.email, name: user.name };
       }
     }
-  } catch (err) { /* ignore */ }
+  } catch (err) { 
   next();
 };
 
-// ─── RBAC: Require Project Role ───────────────────────────────────────────────
+
 const Project = require('../models/mongo/Project.model');
 
 exports.requireProjectRole = (...allowedRoles) => {
@@ -63,7 +63,7 @@ exports.requireProjectRole = (...allowedRoles) => {
       const project = await Project.findById(projectId);
       if (!project) return res.status(404).json({ error: 'Project not found' });
 
-      // Owner always has access
+      
       if (project.owner_id === req.user.userId) {
         req.project = project;
         return next();
@@ -85,10 +85,10 @@ exports.requireProjectRole = (...allowedRoles) => {
   };
 };
 
-// ─── Is Project Owner or Admin ─────────────────────────────────────────────────
+
 exports.isProjectOwner = exports.requireProjectRole('admin');
 
-// ─── Global Admin Check ────────────────────────────────────────────────────────
+
 exports.requireAdmin = (req, res, next) => {
   if (req.userRecord?.preferences?.is_admin) return next();
   return res.status(403).json({ error: 'Admin access required' });

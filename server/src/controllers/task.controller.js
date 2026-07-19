@@ -4,7 +4,7 @@ const { ActivityLog, Notification } = require('../models/mongo/index');
 const mongoose = require('mongoose');
 const { sendNotificationToUser } = require('../sockets/socketHandlers');
 
-// ─── Get Tasks for Project ────────────────────────────────────────────────────
+
 exports.getTasks = async (req, res) => {
   try {
     const { projectId } = req.params;
@@ -23,7 +23,7 @@ exports.getTasks = async (req, res) => {
   }
 };
 
-// ─── Get Kanban Board ─────────────────────────────────────────────────────────
+
 exports.getKanbanBoard = async (req, res) => {
   try {
     const { projectId } = req.params;
@@ -43,7 +43,7 @@ exports.getKanbanBoard = async (req, res) => {
   }
 };
 
-// ─── Create Task ──────────────────────────────────────────────────────────────
+
 exports.createTask = async (req, res) => {
   try {
     const { projectId } = req.params;
@@ -56,10 +56,10 @@ exports.createTask = async (req, res) => {
       kanban_order: taskCount,
     });
 
-    // Update project progress
+    
     await updateProjectProgress(projectId);
 
-    // Send notifications to assignees
+    
     if (task.assignees?.length > 0) {
       const notifs = task.assignees.map(userId => ({
         user_id: userId,
@@ -96,7 +96,7 @@ exports.createTask = async (req, res) => {
   }
 };
 
-// ─── Update Task ──────────────────────────────────────────────────────────────
+
 exports.updateTask = async (req, res) => {
   try {
     const updates = { ...req.body };
@@ -118,7 +118,7 @@ exports.updateTask = async (req, res) => {
   }
 };
 
-// ─── Move Task (Kanban Drag-Drop) ─────────────────────────────────────────────
+
 exports.moveTask = async (req, res) => {
   try {
     const { taskId } = req.params;
@@ -142,7 +142,7 @@ exports.moveTask = async (req, res) => {
   }
 };
 
-// ─── Delete Task ──────────────────────────────────────────────────────────────
+
 exports.deleteTask = async (req, res) => {
   try {
     const task = await Task.findByIdAndUpdate(req.params.taskId, { is_deleted: true }, { new: true });
@@ -157,7 +157,7 @@ exports.deleteTask = async (req, res) => {
   }
 };
 
-// ─── Add Comment ──────────────────────────────────────────────────────────────
+
 exports.addComment = async (req, res) => {
   try {
     const { content } = req.body;
@@ -173,7 +173,7 @@ exports.addComment = async (req, res) => {
   }
 };
 
-// ─── Helper: Update Project Progress ─────────────────────────────────────────
+
 const updateProjectProgress = async (projectId) => {
   const counts = await Task.aggregate([
     { $match: { project_id: new mongoose.Types.ObjectId(projectId.toString()), is_deleted: false } },

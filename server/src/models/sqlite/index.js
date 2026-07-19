@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../../config/db');
 
-// ─── Role Model ───────────────────────────────────────────────────────────────
+
 const Role = sequelize.define('Role', {
   id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
   name: {
@@ -16,11 +16,11 @@ const Role = sequelize.define('Role', {
   indexes: [{ unique: true, fields: ['name'] }] 
 });
 
-// ─── UserRole (project-level roles) ──────────────────────────────────────────
+
 const UserRole = sequelize.define('UserRole', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
   user_id: { type: DataTypes.UUID, allowNull: false },
-  project_id: { type: DataTypes.STRING(255), allowNull: false }, // MongoDB ObjectId string
+  project_id: { type: DataTypes.STRING(255), allowNull: false }, 
   role_id: { type: DataTypes.INTEGER, allowNull: false },
 }, {
   tableName: 'user_roles',
@@ -29,7 +29,7 @@ const UserRole = sequelize.define('UserRole', {
   updatedAt: false,
 });
 
-// ─── Team Model ───────────────────────────────────────────────────────────────
+
 const Team = sequelize.define('Team', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
   name: { type: DataTypes.STRING(100), allowNull: false },
@@ -44,7 +44,7 @@ const Team = sequelize.define('Team', {
   updatedAt: 'updated_at',
 });
 
-// ─── TeamMember Model ─────────────────────────────────────────────────────────
+
 const TeamMember = sequelize.define('TeamMember', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
   team_id: { type: DataTypes.UUID, allowNull: false },
@@ -64,7 +64,7 @@ const TeamMember = sequelize.define('TeamMember', {
   updatedAt: false,
 });
 
-// ─── Session / Refresh Token ───────────────────────────────────────────────────
+
 const Session = sequelize.define('Session', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
   user_id: { type: DataTypes.UUID, allowNull: false },
@@ -80,7 +80,7 @@ const Session = sequelize.define('Session', {
   updatedAt: false,
 });
 
-// ─── Password Reset ────────────────────────────────────────────────────────────
+
 const PasswordReset = sequelize.define('PasswordReset', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
   user_id: { type: DataTypes.UUID, allowNull: false },

@@ -9,7 +9,7 @@ const UserModel = require('../models/sqlite/User.model');
 
 const AI_ENGINE_URL = process.env.AI_ENGINE_URL || 'http://localhost:8000';
 
-// ─── Proxy helper ─────────────────────────────────────────────────────────────
+
 const proxyToAI = async (endpoint, body) => {
   const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
   const response = await fetch(`${AI_ENGINE_URL}${endpoint}`, {
@@ -24,7 +24,7 @@ const proxyToAI = async (endpoint, body) => {
   return response.json();
 };
 
-// ─── AI Engine Health (public) ─────────────────────────────────────────────────
+
 router.get('/health', async (req, res) => {
   try {
     const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
@@ -36,10 +36,10 @@ router.get('/health', async (req, res) => {
   }
 });
 
-// All other AI routes require authentication
+
 router.use(authenticate);
 
-// ─── Chat ─────────────────────────────────────────────────────────────────────
+
 router.get('/conversations/:projectId', async (req, res) => {
   try {
     const { projectId } = req.params;
@@ -63,7 +63,7 @@ router.post('/chat', async (req, res) => {
     
     const data = await proxyToAI('/chat', { messages, project_context, context_type });
     
-    // Save to DB
+    
     let conversation;
     if (conversation_id) {
       conversation = await AiConversation.findById(conversation_id);
@@ -80,7 +80,7 @@ router.post('/chat', async (req, res) => {
     }
 
     if (conversation) {
-      // Append the latest user message and the assistant response
+      
       const userMessage = messages[messages.length - 1];
       if (userMessage.role === 'user') {
         conversation.messages.push({
@@ -107,7 +107,7 @@ router.post('/chat', async (req, res) => {
   }
 });
 
-// ─── Sprint Planning ──────────────────────────────────────────────────────────
+
 router.post('/sprint/plan', async (req, res) => {
   try {
     const data = await proxyToAI('/sprint/plan', req.body);
@@ -140,7 +140,7 @@ router.post('/sprint/plan', async (req, res) => {
   }
 });
 
-// ─── Document Generation ──────────────────────────────────────────────────────
+
 router.get('/documents/:projectId', async (req, res) => {
   try {
     const documents = await Document.find({ 
@@ -191,7 +191,7 @@ router.delete('/documents/:id', async (req, res) => {
   }
 });
 
-// ─── Task Breakdown ───────────────────────────────────────────────────────────
+
 router.post('/tasks/breakdown', async (req, res) => {
   try {
     const data = await proxyToAI('/tasks/breakdown', req.body);
@@ -201,7 +201,7 @@ router.post('/tasks/breakdown', async (req, res) => {
   }
 });
 
-// ─── Code Review ──────────────────────────────────────────────────────────────
+
 router.post('/code/review', async (req, res) => {
   try {
     const data = await proxyToAI('/code/review', req.body);
@@ -211,7 +211,7 @@ router.post('/code/review', async (req, res) => {
   }
 });
 
-// ─── Task Suggestion ──────────────────────────────────────────────────────────
+
 router.post('/tasks/suggest', authenticate, async (req, res) => {
   try {
     const { projectId, teamSize } = req.body;
@@ -234,7 +234,7 @@ router.post('/tasks/suggest', authenticate, async (req, res) => {
   }
 });
 
-// ─── Project Planning ─────────────────────────────────────────────────────────
+
 router.post('/project/plan', authenticate, async (req, res) => {
   try {
     const data = await proxyToAI('/project/plan', req.body);
@@ -244,7 +244,7 @@ router.post('/project/plan', authenticate, async (req, res) => {
   }
 });
 
-// ─── Sprint Retrospective ─────────────────────────────────────────────────────
+
 router.post('/sprint/retrospective', authenticate, async (req, res) => {
   try {
     const { sprintId } = req.body;
@@ -280,7 +280,7 @@ router.post('/sprint/retrospective', authenticate, async (req, res) => {
       tasks_missed: tasksMissed
     });
     
-    // Auto-save to sprint if sprintId provided
+    
     if (sprintId) {
       await Sprint.findByIdAndUpdate(sprintId, {
         'retrospective.action_items': data.retrospective.split('\n').filter(l => l.trim().startsWith('- ')),
@@ -293,7 +293,7 @@ router.post('/sprint/retrospective', authenticate, async (req, res) => {
   }
 });
 
-// ─── GitHub Analysis ──────────────────────────────────────────────────────────
+
 router.post('/github/analyze', authenticate, async (req, res) => {
   try {
     const { repoFullName, projectId } = req.body;
@@ -322,7 +322,7 @@ router.post('/github/analyze', authenticate, async (req, res) => {
     const issues = issuesRes.ok ? await issuesRes.json() : [];
     const prs = prsRes.ok ? await prsRes.json() : [];
 
-    // GitHub API returns PRs inside the issues endpoint, so we filter them out
+    
     const pureIssues = issues.filter(i => !i.pull_request);
 
     const commitsText = Array.isArray(commits) ? commits.map(c => `- ${c.commit.message.split('\n')[0]} (by ${c.commit.author?.name || 'unknown'})`).join('\n') : '';
@@ -364,12 +364,12 @@ Format the output in clean Markdown.`;
   }
 });
 
-// ─── Smart Sprint Planning ────────────────────────────────────────────────────
+
 router.post('/sprint/smart-plan', authenticate, async (req, res) => {
   try {
     const { projectId, teamSize, durationWeeks } = req.body;
     
-    // Fetch project and backlog tasks
+    
     const project = await Project.findById(projectId);
     const backlogTasks = await Task.find({ project_id: projectId, status: { $in: ['backlog', 'todo'] } })
       .sort({ priority: -1 })
@@ -396,7 +396,7 @@ router.post('/sprint/smart-plan', authenticate, async (req, res) => {
   }
 });
 
-// ─── Task Enhance ─────────────────────────────────────────────────────────────
+
 router.post('/tasks/enhance', authenticate, async (req, res) => {
   try {
     const data = await proxyToAI('/tasks/enhance', { title: req.body.title });
@@ -406,7 +406,7 @@ router.post('/tasks/enhance', authenticate, async (req, res) => {
   }
 });
 
-// ─── Task Breakdown ───────────────────────────────────────────────────────────
+
 router.post('/tasks/breakdown', authenticate, async (req, res) => {
   try {
     const data = await proxyToAI('/tasks/generate-subtasks', { title: req.body.title, description: req.body.description });
@@ -416,13 +416,13 @@ router.post('/tasks/breakdown', authenticate, async (req, res) => {
   }
 });
 
-// ─── AI Kanban Board Generator ────────────────────────────────────────────────
+
 router.post('/kanban/generate', authenticate, async (req, res) => {
   try {
     const { prompt, projectId } = req.body;
     if (!prompt) return res.status(400).json({ error: 'prompt is required' });
 
-    // Get project name for context if available
+    
     let projectName = null;
     if (projectId) {
       const project = await Project.findById(projectId).catch(() => null);
@@ -435,13 +435,13 @@ router.post('/kanban/generate', authenticate, async (req, res) => {
       use_ai: true,
     });
 
-    // If projectId given, bulk-create all the tasks in MongoDB
+    
     if (projectId && data.board?.columns) {
-      // Valid enums from Task.model.js
+      
       const VALID_STATUSES = ['backlog', 'todo', 'in_progress', 'review', 'testing', 'completed'];
       const VALID_TYPES = ['task', 'story', 'bug', 'epic', 'subtask'];
       const VALID_PRIORITIES = ['low', 'medium', 'high', 'critical'];
-      // Map AI-generated types to schema-valid types
+      
       const TYPE_MAP = { feature: 'story', research: 'task', chore: 'task', enhancement: 'story' };
 
       const createdTasks = [];
@@ -457,7 +457,7 @@ router.post('/kanban/generate', authenticate, async (req, res) => {
 
             const created = await Task.create({
               project_id: projectId,
-              reporter_id: req.user.userId,   // ← required field
+              reporter_id: req.user.userId,   
               title: task.title,
               description: task.description || '',
               priority,
@@ -485,7 +485,7 @@ router.post('/kanban/generate', authenticate, async (req, res) => {
       return res.json({ board: data.board, prompt, tasks_created: createdTasks.length, errors });
     }
 
-    // Return preview only (no projectId)
+    
     res.json({ board: data.board, prompt });
   } catch (err) {
     console.error('AI Kanban generation error:', err.message);

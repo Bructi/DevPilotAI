@@ -6,7 +6,7 @@ const { Session, PasswordReset } = require('../models/sqlite/index');
 const { ActivityLog } = require('../models/mongo/index');
 const { sendEmail } = require('../utils/email.service');
 
-// ─── Generate Tokens ──────────────────────────────────────────────────────────
+
 const generateTokens = (userId) => {
   const accessToken = jwt.sign(
     { userId, type: 'access' },
@@ -21,7 +21,7 @@ const generateTokens = (userId) => {
   return { accessToken, refreshToken };
 };
 
-// ─── Register ─────────────────────────────────────────────────────────────────
+
 exports.register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -60,7 +60,7 @@ exports.register = async (req, res) => {
   }
 };
 
-// ─── Login ────────────────────────────────────────────────────────────────────
+
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -101,7 +101,7 @@ exports.login = async (req, res) => {
   }
 };
 
-// ─── Refresh Token ────────────────────────────────────────────────────────────
+
 exports.refreshToken = async (req, res) => {
   try {
     const token = req.cookies?.refreshToken || req.body?.refreshToken;
@@ -133,7 +133,7 @@ exports.refreshToken = async (req, res) => {
   }
 };
 
-// ─── Logout ───────────────────────────────────────────────────────────────────
+
 exports.logout = async (req, res) => {
   try {
     const token = req.cookies?.refreshToken;
@@ -147,7 +147,7 @@ exports.logout = async (req, res) => {
   }
 };
 
-// ─── Get Current User ─────────────────────────────────────────────────────────
+
 exports.getMe = async (req, res) => {
   try {
     const user = await User.findByPk(req.user.userId);
@@ -158,7 +158,7 @@ exports.getMe = async (req, res) => {
   }
 };
 
-// ─── Google OAuth Callback ────────────────────────────────────────────────────
+
 exports.googleCallback = async (req, res) => {
   try {
     const user = req.user;
@@ -186,18 +186,18 @@ exports.googleCallback = async (req, res) => {
   }
 };
 
-// ─── Forgot Password ──────────────────────────────────────────────────────────
+
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
     const user = await User.findOne({ where: { email } });
     if (!user) {
-      // Don't reveal user existence
+      
       return res.json({ message: 'If an account with that email exists, a reset link has been sent.' });
     }
 
     const token = crypto.randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); 
 
     await PasswordReset.create({
       user_id: user.id,
@@ -230,7 +230,7 @@ exports.forgotPassword = async (req, res) => {
   }
 };
 
-// ─── Reset Password ───────────────────────────────────────────────────────────
+
 exports.resetPassword = async (req, res) => {
   try {
     const { token, newPassword } = req.body;
@@ -243,12 +243,12 @@ exports.resetPassword = async (req, res) => {
     const user = await User.findByPk(resetRecord.user_id);
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    user.password_hash = newPassword; // Will be hashed by Sequelize hook
+    user.password_hash = newPassword; 
     await user.save();
 
     await resetRecord.update({ is_used: true });
 
-    // Invalidate sessions
+    
     await Session.update({ is_revoked: true }, { where: { user_id: user.id } });
 
     res.json({ message: 'Password has been reset successfully' });
@@ -258,7 +258,7 @@ exports.resetPassword = async (req, res) => {
   }
 };
 
-// ─── Sessions ────────────────────────────────────────────────────────────────
+
 exports.getSessions = async (req, res) => {
   try {
     const sessions = await Session.findAll({ 

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const { Sequelize } = require('sequelize');
 
-// ─── MongoDB Connection ───────────────────────────────────────────────────────
+
 const connectMongoDB = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/devpilot_ai');
@@ -16,7 +16,7 @@ mongoose.connection.on('disconnected', () => {
   console.warn('⚠️  MongoDB disconnected');
 });
 
-// ─── SQL / Sequelize Connection ────────────────────────────────────────────────
+
 const dialect = process.env.DB_DIALECT || 'sqlite';
 
 const sequelize = new Sequelize({
@@ -32,7 +32,7 @@ const connectSQL = async () => {
     await sequelize.sync({ alter: true });
     console.log(`✅ SQLite models synchronized`);
 
-    // Seed roles
+    
     const { Role } = require('../models/sqlite/index');
     const defaultRoles = [
       { name: 'admin', description: 'Full access to all project resources' },

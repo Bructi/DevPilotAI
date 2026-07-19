@@ -20,7 +20,7 @@ export default function TeamsPage() {
 
   const teams = teamsData?.teams || [];
   
-  // Set first team as selected by default if none selected
+  
   React.useEffect(() => {
     if (teams.length > 0 && !selectedTeamId) {
       setSelectedTeamId(teams[0].id);
@@ -61,7 +61,7 @@ export default function TeamsPage() {
   return (
     <div style={{ display: 'flex', height: 'calc(100vh - 60px)', overflow: 'hidden' }}>
       
-      {/* LEFT PANEL: Teams List */}
+      {
       <div style={{ width: 320, borderRight: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', background: 'var(--bg-card)' }}>
         <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>My Teams</h2>
@@ -110,7 +110,7 @@ export default function TeamsPage() {
         </div>
       </div>
 
-      {/* RIGHT PANEL: Team Workspace */}
+      {
       <div style={{ flex: 1, overflowY: 'auto', background: 'var(--bg-default)' }}>
         {selectedTeam ? (
           <TeamWorkspace team={selectedTeam} />
@@ -122,7 +122,7 @@ export default function TeamsPage() {
         )}
       </div>
 
-      {/* Create Team Modal */}
+      {
       {showCreate && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 32, width: 420 }}>
@@ -153,7 +153,7 @@ export default function TeamsPage() {
 import TeamWhiteboard from '../components/team/TeamWhiteboard';
 import { PenTool } from 'lucide-react';
 
-// ─── Team Workspace Subcomponent ─────────────────────────────────────────────
+
 function TeamWorkspace({ team }) {
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -175,7 +175,7 @@ function TeamWorkspace({ team }) {
       width: '100%',
       boxSizing: 'border-box',
     }}>
-      {/* Header — hidden on whiteboard */}
+      {
       {!isWhiteboard && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 32 }}>
           <div style={{ width: 64, height: 64, borderRadius: 16, background: 'linear-gradient(135deg, #6366f1, #a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '2rem', fontWeight: 800 }}>
@@ -188,7 +188,7 @@ function TeamWorkspace({ team }) {
         </div>
       )}
 
-      {/* Tabs */}
+      {
       <div style={{
         display: 'flex', gap: 24,
         borderBottom: '1px solid var(--border-color)',
@@ -222,7 +222,7 @@ function TeamWorkspace({ team }) {
         })}
       </div>
 
-      {/* Content */}
+      {
       <div style={{ animation: 'fadeIn 0.3s ease' }}>
         {activeTab === 'overview' && <TabOverview team={team} />}
         {activeTab === 'chat' && <TabChat team={team} />}
@@ -234,7 +234,7 @@ function TeamWorkspace({ team }) {
   );
 }
 
-// ─── Team Chat Tab ───────────────────────────────────────────────────────────
+
 function TabChat({ team }) {
   const { user } = useAuthStore();
   const [content, setContent] = useState('');
@@ -283,7 +283,7 @@ function TabChat({ team }) {
     try {
       await teamAPI.sendMessage(team.id, { content, type: 'text' });
       setContent('');
-      // We don't invalidate here, the socket event 'chat:message' will handle adding it instantly
+      
     } catch(err) {
       toast.error('Failed to send message');
     } finally {
@@ -342,7 +342,7 @@ function TabChat({ team }) {
   );
 }
 
-// ─── Tabs ────────────────────────────────────────────────────────────────────
+
 function TabOverview({ team }) {
   const { data } = useQuery({
     queryKey: ['team-members', team.id],
@@ -467,7 +467,7 @@ function TabMembers({ team }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Invite Box */}
+      {
       <div className="card" style={{ padding: 24, display: 'flex', alignItems: 'flex-end', gap: 16 }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600, display: 'block', marginBottom: 6 }}>Invite Member by Email</label>
@@ -478,7 +478,7 @@ function TabMembers({ team }) {
         </button>
       </div>
 
-      {/* Members List */}
+      {
       <div className="card" style={{ overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>

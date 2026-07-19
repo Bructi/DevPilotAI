@@ -20,7 +20,7 @@ const importDB = async () => {
 
     const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 
-    // Clear existing data to avoid duplicate key errors
+    
     await Project.deleteMany({});
     await Task.deleteMany({});
     await Sprint.deleteMany({});
@@ -33,7 +33,7 @@ const importDB = async () => {
 
     console.log('✅ Cleared existing collections');
 
-    // Insert new data
+    
     if (data.projects?.length) await Project.insertMany(data.projects);
     if (data.tasks?.length) await Task.insertMany(data.tasks);
     if (data.sprints?.length) await Sprint.insertMany(data.sprints);

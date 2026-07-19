@@ -8,7 +8,7 @@ import {
   Loader2, CheckCircle2, AlertCircle, Unlink, RefreshCw,
 } from 'lucide-react';
 
-// GitHub icon SVG (not in this version of lucide-react)
+
 const GithubIcon = ({ size = 16, style = {} }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={style}>
     <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
@@ -18,7 +18,7 @@ import { format } from 'date-fns';
 import { userAPI } from '../services/api';
 import toast from 'react-hot-toast';
 
-// ─── Jira Icon (SVG) ───────────────────────────────────────────────────────
+
 const JiraIcon = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
     <path d="M16 2.5L2.5 16L16 29.5L29.5 16L16 2.5Z" fill="#2684FF"/>
@@ -37,34 +37,34 @@ export default function ProfilePage() {
     bio: user?.bio || '',
   });
 
-  // GitHub integration state
+  
   const [ghPat, setGhPat] = useState('');
   const [showGhInput, setShowGhInput] = useState(false);
 
-  // Jira integration state
+  
   const [jiraForm, setJiraForm] = useState({ jira_url: '', jira_email: '', jira_token: '' });
   const [showJiraInput, setShowJiraInput] = useState(false);
 
-  // Fetch GitHub data
+  
   const { data: githubData, isLoading: ghLoading, refetch: refetchGh } = useQuery({
     queryKey: ['github-integration'],
     queryFn: () => userAPI.getGithubData().then(r => r.data),
   });
 
-  // Fetch Jira data
+  
   const { data: jiraData, isLoading: jiraLoading, refetch: refetchJira } = useQuery({
     queryKey: ['jira-integration'],
     queryFn: () => userAPI.getJiraData().then(r => r.data),
   });
 
-  // Fetch GitHub repos (when connected)
+  
   const { data: reposData } = useQuery({
     queryKey: ['github-repos'],
     queryFn: () => userAPI.getGithubRepos().then(r => r.data),
     enabled: !!githubData?.connected,
   });
 
-  // Fetch Jira projects (when connected)
+  
   const { data: jiraProjectsData } = useQuery({
     queryKey: ['jira-projects'],
     queryFn: () => userAPI.getJiraProjects().then(r => r.data),
@@ -156,14 +156,14 @@ export default function ProfilePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900 }}>
 
-      {/* ─── Hero Card ──────────────────────────────────────────────────── */}
+      {
       <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 32, position: 'relative', overflow: 'hidden' }}>
-        {/* gradient accent */}
+        {
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4)' }} />
 
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap', marginTop: 8 }}>
-          {/* Avatar with upload overlay */}
+          {
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <div style={{
               width: 96, height: 96, borderRadius: '50%',
@@ -177,7 +177,7 @@ export default function ProfilePage() {
                 ? <img src={displayAvatar} alt={user?.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} onError={(e) => e.target.style.display = 'none'} />
                 : (user?.name?.[0]?.toUpperCase() || 'U')}
 
-              {/* Hover overlay for upload */}
+              {
               {isEditing && (
                 <div
                   onClick={() => fileInputRef.current?.click()}
@@ -199,7 +199,7 @@ export default function ProfilePage() {
             <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleAvatarChange} />
           </div>
 
-          {/* User info */}
+          {
           <div style={{ flex: 1, minWidth: 220 }}>
             {isEditing ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 400 }}>
@@ -240,7 +240,7 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {/* Edit / Save actions */}
+          {
           <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
             {!isEditing ? (
               <button onClick={() => setIsEditing(true)} className="btn btn-secondary btn-sm">
@@ -260,10 +260,10 @@ export default function ProfilePage() {
         </div>
       </motion.div>
 
-      {/* ─── Integrations Grid ───────────────────────────────────────────── */}
+      {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 20 }}>
 
-        {/* ── GitHub Card ── */}
+        {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, height: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
@@ -287,7 +287,7 @@ export default function ProfilePage() {
 
             {githubData?.connected ? (
               <>
-                {/* GitHub Profile */}
+                {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, padding: '12px 14px', background: 'var(--bg-glass)', borderRadius: 12 }}>
                   <img src={githubData.data.avatar} alt={githubData.data.username} style={{ width: 44, height: 44, borderRadius: '50%', border: '2px solid rgba(99,102,241,0.3)' }} />
                   <div style={{ flex: 1 }}>
@@ -309,7 +309,7 @@ export default function ProfilePage() {
                     </div>
                   ))}
                 </div>
-                {/* Recent Repos */}
+                {
                 {reposData?.repos?.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Recent Repos</div>
@@ -365,7 +365,7 @@ export default function ProfilePage() {
           </div>
         </motion.div>
 
-        {/* ── Jira Card ── */}
+        {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, height: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
@@ -389,7 +389,7 @@ export default function ProfilePage() {
 
             {jiraData?.connected ? (
               <>
-                {/* Jira Profile */}
+                {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, padding: '12px 14px', background: 'var(--bg-glass)', borderRadius: 12 }}>
                   {jiraData.data.avatar
                     ? <img src={jiraData.data.avatar} alt={jiraData.data.display_name} style={{ width: 44, height: 44, borderRadius: '50%', border: '2px solid rgba(38,132,255,0.3)' }} />
@@ -402,7 +402,7 @@ export default function ProfilePage() {
                     </a>
                   </div>
                 </div>
-                {/* Jira Projects */}
+                {
                 {jiraProjectsData?.projects?.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Projects</div>

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-// ─── Auth Store ───────────────────────────────────────────────────────────────
+
 export const useAuthStore = create(
   persist(
     (set, get) => ({
@@ -23,13 +23,13 @@ export const useAuthStore = create(
   )
 );
 
-// ─── UI Store ─────────────────────────────────────────────────────────────────
+
 export const useUIStore = create(
   persist(
     (set) => ({
       theme: 'dark',
       sidebarCollapsed: false,
-      sidebarOpen: false, // mobile
+      sidebarOpen: false, 
 
       setTheme: (theme) => {
         document.documentElement.setAttribute('data-theme', theme);
@@ -42,7 +42,7 @@ export const useUIStore = create(
   )
 );
 
-// ─── Notification Store ───────────────────────────────────────────────────────
+
 export const useNotificationStore = create((set, get) => ({
   notifications: [],
   unreadCount: 0,
@@ -63,7 +63,7 @@ export const useNotificationStore = create((set, get) => ({
   })),
 }));
 
-// ─── Project Store ────────────────────────────────────────────────────────────
+
 export const useProjectStore = create((set) => ({
   currentProject: null,
   projects: [],

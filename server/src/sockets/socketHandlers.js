@@ -1,12 +1,12 @@
 const { ChatMessage, Notification } = require('../models/mongo/index');
 
-const connectedUsers = new Map(); // userId -> socketId
+const connectedUsers = new Map(); 
 
 const initSocketHandlers = (io) => {
   io.on('connection', (socket) => {
     console.log(`🔌 Socket connected: ${socket.id}`);
 
-    // ─── Auth & Presence ──────────────────────────────────────────────────
+    
     socket.on('user:join', ({ userId, userName }) => {
       connectedUsers.set(userId, socket.id);
       socket.userId = userId;
@@ -15,7 +15,7 @@ const initSocketHandlers = (io) => {
       console.log(`👤 User ${userName} (${userId}) joined`);
     });
 
-    // ─── Project Room ──────────────────────────────────────────────────────
+    
     socket.on('project:join', ({ projectId }) => {
       socket.join(`project:${projectId}`);
       socket.join(`project:${projectId}:chat`);
@@ -30,7 +30,7 @@ const initSocketHandlers = (io) => {
       socket.leave(`project:${projectId}:chat`);
     });
 
-    // ─── Team Room ─────────────────────────────────────────────────────────
+    
     socket.on('team:join', ({ teamId }) => {
       socket.join(`team:${teamId}:chat`);
     });
@@ -40,7 +40,7 @@ const initSocketHandlers = (io) => {
       socket.leave(`team:${teamId}:whiteboard`);
     });
 
-    // ─── Team Whiteboard ───────────────────────────────────────────────────
+    
     socket.on('team:whiteboard:join', ({ teamId }) => {
       socket.join(`team:${teamId}:whiteboard`);
       socket.whiteboardTeamId = teamId;
@@ -56,14 +56,14 @@ const initSocketHandlers = (io) => {
     });
 
     socket.on('team:whiteboard:update', ({ teamId, elements, appState }) => {
-      // Broadcast to others in the room
+      
       socket.to(`team:${teamId}:whiteboard`).emit('team:whiteboard:update', {
         elements,
         appState,
       });
     });
 
-    // ─── Real-Time Chat ────────────────────────────────────────────────────
+    
     socket.on('chat:send', async ({ projectId, content, channel = 'general', type = 'text', mentions = [] }) => {
       try {
         const message = await ChatMessage.create({
@@ -77,7 +77,7 @@ const initSocketHandlers = (io) => {
 
         io.to(`project:${projectId}:chat`).emit('chat:message', { message });
 
-        // Notify mentioned users
+        
         if (mentions.length > 0) {
           const notifs = mentions.map(userId => ({
             user_id: userId,
@@ -111,7 +111,7 @@ const initSocketHandlers = (io) => {
       socket.to(`project:${projectId}:chat`).emit('chat:stop_typing', { userId: socket.userId });
     });
 
-    // ─── Task Real-Time ────────────────────────────────────────────────────
+    
     socket.on('task:view', ({ taskId, projectId }) => {
       io.to(`project:${projectId}`).emit('task:viewed_by', {
         taskId,
@@ -120,17 +120,17 @@ const initSocketHandlers = (io) => {
       });
     });
 
-    // ─── Notifications ─────────────────────────────────────────────────────
+    
     socket.on('notification:read', async ({ notificationId }) => {
       await Notification.findByIdAndUpdate(notificationId, { is_read: true });
     });
 
-    // ─── Personal Room ─────────────────────────────────────────────────────
+    
     socket.on('user:room', ({ userId }) => {
       socket.join(`user:${userId}`);
     });
 
-    // ─── Disconnect ────────────────────────────────────────────────────────
+    
     socket.on('disconnecting', () => {
       if (socket.whiteboardTeamId) {
         const teamId = socket.whiteboardTeamId;

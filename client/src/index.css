@@ -2,9 +2,9 @@
 @import "tailwindcss";
 
 
-/* ─── CSS Custom Properties (Design Tokens) ──────────────────────────────── */
+
 :root {
-  /* Brand Colors */
+  
   --color-primary: #6366f1;
   --color-primary-light: #818cf8;
   --color-primary-dark: #4f46e5;
@@ -15,7 +15,7 @@
   --color-danger: #ef4444;
   --color-info: #3b82f6;
 
-  /* Dark Theme (default) */
+  
   --bg-primary: #0a0a0f;
   --bg-secondary: #111118;
   --bg-tertiary: #1a1a2e;
@@ -78,7 +78,7 @@
   --border-color: rgba(255, 255, 255, 0.06);
 }
 
-/* ─── Base Styles ─────────────────────────────────────────────────────────── */
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { font-size: 16px; scroll-behavior: smooth; }
@@ -97,13 +97,13 @@ code, pre, .mono {
   font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
 }
 
-/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-color-light); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
-/* ─── Glass Card ─────────────────────────────────────────────────────────── */
+
 .glass-card {
   background: var(--bg-glass);
   backdrop-filter: blur(20px);
@@ -114,7 +114,7 @@ code, pre, .mono {
 }
 .glass-card:hover { background: var(--bg-glass-hover); border-color: var(--border-color-light); }
 
-/* ─── Gradient Text ───────────────────────────────────────────────────────── */
+
 .gradient-text {
   background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4);
   -webkit-background-clip: text;
@@ -129,7 +129,7 @@ code, pre, .mono {
   background-clip: text;
 }
 
-/* ─── Gradient Backgrounds ────────────────────────────────────────────────── */
+
 .gradient-primary {
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
 }
@@ -140,13 +140,13 @@ code, pre, .mono {
   background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.05));
 }
 
-/* ─── Glow Effects ───────────────────────────────────────────────────────── */
+
 .glow { box-shadow: var(--shadow-glow); }
 .glow-sm { box-shadow: var(--shadow-glow-sm); }
 
 .glow-text { text-shadow: 0 0 20px rgba(99,102,241,0.6); }
 
-/* ─── Buttons ────────────────────────────────────────────────────────────── */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -208,7 +208,7 @@ code, pre, .mono {
 .btn-icon { padding: 8px; border-radius: var(--radius-md); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
-/* ─── Form Inputs ────────────────────────────────────────────────────────── */
+
 .input {
   width: 100%;
   padding: 10px 14px;
@@ -239,7 +239,7 @@ code, pre, .mono {
 
 .form-group { display: flex; flex-direction: column; gap: 6px; }
 
-/* ─── Badge / Chip ───────────────────────────────────────────────────────── */
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -257,7 +257,7 @@ code, pre, .mono {
 .badge-info    { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
 .badge-muted   { background: var(--bg-glass); color: var(--text-muted); border: 1px solid var(--border-color); }
 
-/* ─── Cards ──────────────────────────────────────────────────────────────── */
+
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -268,20 +268,20 @@ code, pre, .mono {
 .card:hover { border-color: var(--border-color-light); transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .card-sm { padding: 16px; border-radius: var(--radius-md); }
 
-/* ─── Priority Colors ────────────────────────────────────────────────────── */
+
 .priority-critical { color: #ef4444; }
 .priority-high { color: #f59e0b; }
 .priority-medium { color: #6366f1; }
 .priority-low { color: #10b981; }
 
-/* ─── Status Colors ──────────────────────────────────────────────────────── */
+
 .status-planning { background: rgba(99,102,241,0.15); color: #818cf8; }
 .status-development { background: rgba(59,130,246,0.15); color: #60a5fa; }
 .status-testing { background: rgba(245,158,11,0.15); color: #fbbf24; }
 .status-completed { background: rgba(16,185,129,0.15); color: #34d399; }
 .status-paused { background: rgba(100,116,139,0.15); color: #94a3b8; }
 
-/* ─── Animations ─────────────────────────────────────────────────────────── */
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -310,7 +310,7 @@ code, pre, .mono {
 .animate-float { animation: float 3s ease-in-out infinite; }
 .animate-spin { animation: spin 1s linear infinite; }
 
-/* ─── Skeleton Loading ────────────────────────────────────────────────────── */
+
 .skeleton {
   background: linear-gradient(90deg, var(--bg-glass) 25%, var(--bg-glass-hover) 50%, var(--bg-glass) 75%);
   background-size: 200% 100%;
@@ -318,7 +318,7 @@ code, pre, .mono {
   border-radius: var(--radius-sm);
 }
 
-/* ─── Dividers ───────────────────────────────────────────────────────────── */
+
 .divider {
   width: 100%;
   height: 1px;
@@ -326,7 +326,7 @@ code, pre, .mono {
   margin: 16px 0;
 }
 
-/* ─── Tooltip ────────────────────────────────────────────────────────────── */
+
 .tooltip-wrapper { position: relative; }
 .tooltip {
   position: absolute;
@@ -347,7 +347,7 @@ code, pre, .mono {
 }
 .tooltip-wrapper:hover .tooltip { opacity: 1; }
 
-/* ─── Avatar ─────────────────────────────────────────────────────────────── */
+
 .avatar {
   border-radius: 50%;
   object-fit: cover;
@@ -365,7 +365,7 @@ code, pre, .mono {
 .avatar-lg { width: 48px; height: 48px; font-size: 1rem; }
 .avatar-xl { width: 64px; height: 64px; font-size: 1.3rem; }
 
-/* ─── Layout ─────────────────────────────────────────────────────────────── */
+
 .app-layout {
   display: flex;
   min-height: 100vh;
@@ -385,7 +385,7 @@ code, pre, .mono {
   margin: 0 auto;
 }
 
-/* ─── Responsive ─────────────────────────────────────────────────────────── */
+
 @media (max-width: 1024px) {
   .main-content { margin-left: 0; }
   .hidden-tablet { display: none !important; }
@@ -395,35 +395,35 @@ code, pre, .mono {
   .page-content { padding: 16px; }
   :root { --topbar-height: 56px; }
   
-  /* Make all grid containers stack gracefully */
+  
   .grid-cols-2, .grid-cols-3, .grid-cols-4 {
     grid-template-columns: 1fr !important;
   }
   
-  /* Flex containers that should stack on mobile */
+  
   .flex-stack {
     flex-direction: column !important;
     align-items: stretch !important;
   }
   
-  /* Hide elements on mobile */
+  
   .hidden-mobile { display: none !important; }
   
-  /* Fix typography for mobile */
+  
   h1 { font-size: 2rem !important; }
   h2 { font-size: 1.5rem !important; }
   
-  /* Improve card padding */
+  
   .card { padding: 16px; }
 }
 
 @media (max-width: 480px) {
   .page-content { padding: 12px; }
   .btn { width: 100%; justify-content: center; }
-  .btn-sm, .btn-icon { width: auto; } /* Keep small buttons small */
+  .btn-sm, .btn-icon { width: auto; } 
 }
 
-/* ─── Misc ────────────────────────────────────────────────────────────────── */
+
 .no-select { user-select: none; }
 .cursor-pointer { cursor: pointer; }
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

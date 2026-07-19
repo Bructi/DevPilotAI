@@ -2,11 +2,11 @@ const nodemailer = require('nodemailer');
 
 let transporter = null;
 
-// Initialize the email transporter
+
 const initTransporter = async () => {
   if (transporter) return transporter;
 
-  // Use SMTP credentials from environment if available
+  
   if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
     transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -19,7 +19,7 @@ const initTransporter = async () => {
     });
     console.log('📧 Using production SMTP settings.');
   } else {
-    // Fallback to ethereal for testing
+    
     const testAccount = await nodemailer.createTestAccount();
     transporter = nodemailer.createTransport({
       host: 'smtp.ethereal.email',
@@ -36,7 +36,7 @@ const initTransporter = async () => {
   return transporter;
 };
 
-// Send an email
+
 const sendEmail = async ({ to, subject, text, html }) => {
   try {
     const t = await initTransporter();

@@ -53,7 +53,7 @@ export default function ProjectsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Header */}
+      {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 4 }}>Projects</h1>
@@ -73,7 +73,7 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      {/* Filters bar */}
+      {
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ position: 'relative', flex: 1, minWidth: 240 }}>
           <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -95,7 +95,7 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      {/* Projects Grid/List */}
+      {
       {isLoading ? (
         <div style={{ display: 'grid', gridTemplateColumns: view === 'grid' ? 'repeat(auto-fill, minmax(300px, 1fr))' : '1fr', gap: 16 }}>
           {[1,2,3,4,5,6].map(i => <div key={i} className="skeleton" style={{ height: 180, borderRadius: 16 }} />)}
@@ -119,12 +119,12 @@ export default function ProjectsPage() {
         </motion.div>
       )}
 
-      {/* Create Project Modal */}
+      {
       <AnimatePresence>
         {showCreate && <CreateProjectModal onClose={() => setShowCreate(false)} />}
       </AnimatePresence>
 
-      {/* Import from GitHub Modal */}
+      {
       <AnimatePresence>
         {showImportGitHub && (
           <ImportFromGitHubModal
@@ -178,11 +178,11 @@ function ProjectCard({ project, view, onDelete }) {
       onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-glass-hover)'; e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(0,0,0,0.3)'; }}
       onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-glass)'; e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}    
     >
-      {/* Color accent top bar */}
+      {
       <div style={{ height: 3, background: `linear-gradient(90deg, ${statusColor}, ${statusColor}66)` }} />
 
       <div style={{ padding: '20px' }}>
-        {/* Card header */}
+        {
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: `${statusColor}1a`, border: `1px solid ${statusColor}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>
@@ -217,7 +217,7 @@ function ProjectCard({ project, view, onDelete }) {
           {project.short_description || project.description || 'No description provided.'}
         </p>
 
-        {/* Tags */}
+        {
         {project.tags?.length > 0 && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
             {project.tags.slice(0, 3).map(tag => (
@@ -228,7 +228,7 @@ function ProjectCard({ project, view, onDelete }) {
           </div>
         )}
 
-        {/* Progress */}
+        {
         <div style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Progress</span>
@@ -239,7 +239,7 @@ function ProjectCard({ project, view, onDelete }) {
           </div>
         </div>
 
-        {/* Footer */}
+        {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)', fontSize: '0.78rem' }}>
@@ -301,7 +301,7 @@ function CreateProjectModal({ onClose }) {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* Icon picker */}
+          {
           <div>
             <label className="label">Project Icon</label>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -377,11 +377,11 @@ function CreateProjectModal({ onClose }) {
     </motion.div>
   );
 }
-// ─── Import from GitHub Modal ─────────────────────────────────────────────────
+
 function ImportFromGitHubModal({ onClose, onImported }) {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
-  const [importing, setImporting] = useState(null); // full_name being imported
+  const [importing, setImporting] = useState(null); 
 
   const LANG_COLORS = {
     JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5', Java: '#b07219',
@@ -411,7 +411,7 @@ function ImportFromGitHubModal({ onClose, onImported }) {
       const res = await projectAPI.importFromGitHub(repo.full_name);
       toast.success(`🚀 "${repo.name}" imported as a project!`);
       onImported();
-      // Navigate to the new project
+      
       navigate(`/projects/${res.data.project._id}`);
     } catch (err) {
       const msg = err.response?.data?.error || 'Import failed';
@@ -440,7 +440,7 @@ function ImportFromGitHubModal({ onClose, onImported }) {
           maxHeight: '88vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
         }}
       >
-        {/* Header */}
+        {
         <div style={{ padding: '24px 28px 18px', borderBottom: '1px solid rgba(255,255,255,0.07)', flexShrink: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -456,7 +456,7 @@ function ImportFromGitHubModal({ onClose, onImported }) {
             </div>
             <button onClick={onClose} className="btn btn-ghost btn-icon" style={{ color: 'var(--text-muted)' }}><X size={18} /></button>
           </div>
-          {/* Search */}
+          {
           <div style={{ position: 'relative' }}>
             <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
@@ -470,7 +470,7 @@ function ImportFromGitHubModal({ onClose, onImported }) {
           </div>
         </div>
 
-        {/* Repo list */}
+        {
         <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px' }}>
           {isLoading ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -504,12 +504,12 @@ function ImportFromGitHubModal({ onClose, onImported }) {
                     onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; }}
                   >
-                    {/* Icon */}
+                    {
                     <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       {repo.is_private ? <Lock size={15} color="#f59e0b" /> : <Unlock size={15} color="var(--text-muted)" />}
                     </div>
 
-                    {/* Info */}
+                    {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                         <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{repo.name}</span>
@@ -541,7 +541,7 @@ function ImportFromGitHubModal({ onClose, onImported }) {
                       </div>
                     </div>
 
-                    {/* Actions */}
+                    {
                     <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                       <a href={repo.url} target="_blank" rel="noreferrer"
                         onClick={e => e.stopPropagation()}
@@ -573,7 +573,7 @@ function ImportFromGitHubModal({ onClose, onImported }) {
           )}
         </div>
 
-        {/* Footer hint */}
+        {
         <div style={{ padding: '12px 24px', borderTop: '1px solid rgba(255,255,255,0.05)', fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center', flexShrink: 0 }}>
           Importing creates a project with auto-detected tech stack, category, and description from the repo metadata.
         </div>

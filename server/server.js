@@ -12,7 +12,7 @@ const path = require('path');
 const { connectMongoDB, connectSQL } = require('./src/config/db');
 const { initSocketHandlers } = require('./src/sockets/socketHandlers');
 
-// ─── Routes ───────────────────────────────────────────────────────────────────
+
 const authRoutes = require('./src/routes/auth.routes');
 const projectRoutes = require('./src/routes/project.routes');
 const sprintRoutes = require('./src/routes/sprint.routes');
@@ -27,7 +27,7 @@ const aiRoutes = require('./src/routes/ai.routes');
 const app = express();
 const server = http.createServer(app);
 
-// ─── Socket.IO ────────────────────────────────────────────────────────────────
+
 const io = new Server(server, {
   cors: {
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -38,7 +38,7 @@ const io = new Server(server, {
 app.set('io', io);
 initSocketHandlers(io);
 
-// ─── Middleware ───────────────────────────────────────────────────────────────
+
 app.use(helmet({ crossOriginEmbedderPolicy: false }));
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -49,7 +49,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-// Rate limiting
+
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 500,
@@ -64,10 +64,10 @@ const authLimiter = rateLimit({
 });
 app.use('/api/auth/', authLimiter);
 
-// Static uploads
+
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// ─── API Routes ───────────────────────────────────────────────────────────────
+
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/projects', projectRoutes);
@@ -79,7 +79,7 @@ app.use('/api/files', fileRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
 
-// Health check
+
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -89,12 +89,12 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// 404 handler
+
 app.use((req, res) => {
   res.status(404).json({ error: `Route ${req.originalUrl} not found` });
 });
 
-// Global error handler
+
 app.use((err, req, res, next) => {
   console.error('❌ Server error:', err);
   const status = err.status || err.statusCode || 500;
@@ -104,7 +104,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-// ─── Start Server ─────────────────────────────────────────────────────────────
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

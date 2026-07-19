@@ -16,7 +16,7 @@ export default function AppLayout() {
 
   useEffect(() => {
     if (user?.id) {
-      // Fetch initial unread count
+      
       notificationAPI.getAll({ limit: 1, unread_only: true })
         .then(res => {
           if (res.data?.unread_count !== undefined) {
@@ -42,7 +42,7 @@ export default function AppLayout() {
 
   return (
     <div className="app-layout">
-      {/* Mobile overlay */}
+      {
       {sidebarOpen && (
         <div
           style={{

@@ -16,7 +16,7 @@ const taskSchema = new mongoose.Schema({
   },
   priority: { type: String, enum: ['low', 'medium', 'high', 'critical'], default: 'medium' },
 
-  assignees: [{ type: String }], // MySQL user UUIDs
+  assignees: [{ type: String }], 
   reporter_id: { type: String, required: true },
 
   story_points: { type: Number, default: null, min: 0, max: 100 },

@@ -26,7 +26,7 @@ export default function TeamWhiteboard({ team }) {
   const containerRef = useRef(null);
   const saveTimerRef = useRef(null);
 
-  // ── Load initial board state from DB ─────────────────────────────────────
+  
   useEffect(() => {
     setIsLoading(true);
     const fetchWhiteboard = async () => {
@@ -54,7 +54,7 @@ export default function TeamWhiteboard({ team }) {
     fetchWhiteboard();
   }, [team.id]);
 
-  // ── Socket setup ──────────────────────────────────────────────────────────
+  
   useEffect(() => {
     if (!user) return;
     const socket = connectSocket(user.id, user.name);
@@ -90,11 +90,11 @@ export default function TeamWhiteboard({ team }) {
     }
   }, [team.id, user]);
 
-  // ── Excalidraw change handler ─────────────────────────────────────────────
+  
   const onChange = useCallback((elements, appState) => {
     if (isUpdatingRef.current) return;
 
-    // Broadcast to peers (debounced via socket)
+    
     if (socketRef.current?.connected) {
       socketRef.current.emit('team:whiteboard:update', {
         teamId: team.id,
@@ -103,14 +103,14 @@ export default function TeamWhiteboard({ team }) {
       });
     }
 
-    // Auto-save after 2s of inactivity
+    
     clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
       saveToDb(elements, appState);
     }, 2000);
   }, [team.id]);
 
-  // ── Save to DB ────────────────────────────────────────────────────────────
+  
   const saveToDb = useCallback(async (elements, appState) => {
     try {
       setIsSaving(true);
@@ -120,7 +120,7 @@ export default function TeamWhiteboard({ team }) {
       });
       setLastSaved(new Date());
     } catch {
-      // silent
+      
     } finally {
       setIsSaving(false);
     }
@@ -133,7 +133,7 @@ export default function TeamWhiteboard({ team }) {
     saveToDb(elements, appState);
   };
 
-  // ── Fullscreen toggle using native browser API ────────────────────────────
+  
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
       containerRef.current?.requestFullscreen();
@@ -150,10 +150,10 @@ export default function TeamWhiteboard({ team }) {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // ── Cleanup save timer ────────────────────────────────────────────────────
+  
   useEffect(() => () => clearTimeout(saveTimerRef.current), []);
 
-  // ── Format last saved time ────────────────────────────────────────────────
+  
   const formatLastSaved = () => {
     if (!lastSaved) return null;
     const diff = Math.round((Date.now() - lastSaved) / 1000);
@@ -162,7 +162,7 @@ export default function TeamWhiteboard({ team }) {
     return `${Math.round(diff / 60)}m ago`;
   };
 
-  // ── Loading state ─────────────────────────────────────────────────────────
+  
   if (isLoading) {
     return (
       <div style={{
@@ -203,7 +203,7 @@ export default function TeamWhiteboard({ team }) {
         minHeight: isFullscreen ? '100vh' : 500,
       }}
     >
-      {/* ── Toolbar bar ─────────────────────────────────────────────────── */}
+      {
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '10px 16px',
@@ -213,7 +213,7 @@ export default function TeamWhiteboard({ team }) {
         flexShrink: 0,
         zIndex: 10,
       }}>
-        {/* Left: branding */}
+        {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
             width: 32, height: 32, borderRadius: 8,
@@ -232,9 +232,9 @@ export default function TeamWhiteboard({ team }) {
           </div>
         </div>
 
-        {/* Right: status + actions */}
+        {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {/* Connection status */}
+          {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 5,
             padding: '4px 10px', borderRadius: 20,
@@ -247,7 +247,7 @@ export default function TeamWhiteboard({ team }) {
             {isConnected ? 'Live' : 'Offline'}
           </div>
 
-          {/* Online users */}
+          {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 5,
             padding: '4px 10px', borderRadius: 20,
@@ -259,7 +259,7 @@ export default function TeamWhiteboard({ team }) {
             {onlineCount} online
           </div>
 
-          {/* Save status */}
+          {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 5,
             fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)',
@@ -271,7 +271,7 @@ export default function TeamWhiteboard({ team }) {
             ) : null}
           </div>
 
-          {/* Manual save */}
+          {
           <button
             onClick={handleManualSave}
             title="Save now"
@@ -289,7 +289,7 @@ export default function TeamWhiteboard({ team }) {
             <Save size={14} /> Save
           </button>
 
-          {/* Fullscreen toggle */}
+          {
           <button
             onClick={toggleFullscreen}
             title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
@@ -311,7 +311,7 @@ export default function TeamWhiteboard({ team }) {
         </div>
       </div>
 
-      {/* ── Excalidraw canvas ─────────────────────────────────────────── */}
+      {
       <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
         <Excalidraw
           excalidrawAPI={(api) => { excalidrawAPI.current = api; }}

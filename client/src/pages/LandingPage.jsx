@@ -14,21 +14,21 @@ const AnimatedRobot = () => {
       transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       style={{ position: 'relative', width: '100%', maxWidth: 360, height: 420, margin: '0 auto', zIndex: 10 }}
     >
-      {/* Robot Base SVG */}
+      {
       <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 20px 40px rgba(99,102,241,0.4))' }}>
-        {/* Glow behind head */}
+        {
         <circle cx="200" cy="160" r="120" fill="url(#glow-grad)" opacity="0.5" />
         
-        {/* Head */}
+        {
         <motion.path 
           d="M130 140 C130 100, 270 100, 270 140 L280 220 C280 260, 120 260, 130 220 Z" 
           fill="url(#head-grad)" stroke="#818cf8" strokeWidth="4" 
         />
         
-        {/* Face plate */}
+        {
         <path d="M145 150 C145 130, 255 130, 255 150 L260 210 C260 230, 140 230, 145 210 Z" fill="#0a0a0f" />
         
-        {/* Eyes (Animated) */}
+        {
         <motion.rect 
           x="165" y="165" width="25" height="15" rx="7.5" fill="#06b6d4"
           animate={{ height: [15, 2, 15], y: [165, 171, 165] }}
@@ -40,7 +40,7 @@ const AnimatedRobot = () => {
           transition={{ duration: 4, times: [0, 0.05, 0.1], repeat: Infinity, repeatDelay: 3 }}
         />
         
-        {/* Antenna */}
+        {
         <path d="M200 110 L200 70" stroke="#818cf8" strokeWidth="6" strokeLinecap="round" />
         <motion.circle 
           cx="200" cy="65" r="12" fill="#06b6d4"
@@ -48,13 +48,13 @@ const AnimatedRobot = () => {
           transition={{ duration: 1.5, repeat: Infinity }}
         />
 
-        {/* Neck */}
+        {
         <rect x="185" y="240" width="30" height="20" fill="#4f46e5" />
         
-        {/* Body */}
+        {
         <path d="M110 280 C110 250, 290 250, 290 280 L310 380 C310 410, 90 410, 110 380 Z" fill="url(#head-grad)" stroke="#818cf8" strokeWidth="4" />
         
-        {/* Core emblem */}
+        {
         <circle cx="200" cy="320" r="35" fill="#0a0a0f" stroke="#06b6d4" strokeWidth="3" />
         <motion.circle 
           cx="200" cy="320" r="20" fill="#06b6d4"
@@ -74,7 +74,7 @@ const AnimatedRobot = () => {
         </defs>
       </svg>
       
-      {/* Floating UI Elements around the robot */}
+      {
       <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, delay: 0.5, repeat: Infinity }}
         style={{ position: 'absolute', top: '15%', left: '-5%', background: 'rgba(255,255,255,0.05)', backdropFilter: 'blur(10px)', padding: '10px 15px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', fontWeight: 600, color: '#10b981', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
         <CheckCircle2 size={16} /> Code Reviewed
@@ -143,7 +143,7 @@ export default function LandingPage() {
   return (
     <div style={{ background: '#0a0a0f', color: '#f8fafc', fontFamily: 'Inter, sans-serif', overflowX: 'hidden' }}>
 
-      {/* ─── Navbar ─── */}
+      {
       <nav style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
         padding: '0 5%',
@@ -177,16 +177,16 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* ─── Hero Section ─── */}
+      {
       <section style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '120px 5% 80px', position: 'relative', overflow: 'hidden' }}>
-        {/* Background Effects */}
+        {
         <div style={{ position: 'absolute', top: '20%', left: '10%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)', filter: 'blur(40px)', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', top: '30%', right: '10%', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)', filter: 'blur(40px)', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)', backgroundSize: '40px 40px', pointerEvents: 'none' }} />
 
         <div className="flex-stack" style={{ maxWidth: 1200, width: '100%', display: 'flex', alignItems: 'center', gap: '40px', position: 'relative' }}>
           
-          {/* Text Content */}
+          {
           <div style={{ flex: 1, zIndex: 2 }}>
             <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px', borderRadius: 99, background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', marginBottom: 24, fontSize: '0.8rem', fontWeight: 600, color: '#818cf8' }}>
@@ -231,7 +231,7 @@ export default function LandingPage() {
             </motion.div>
           </div>
 
-          {/* Animated Robot Graphic */}
+          {
           <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <AnimatedRobot />
           </div>
@@ -239,7 +239,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── Layman Section (How it works) ─── */}
+      {
       <section style={{ padding: '80px 5%', background: 'rgba(255,255,255,0.02)', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
@@ -273,7 +273,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── Tech Features (For Pros) ─── */}
+      {
       <section style={{ padding: '100px 5%', maxWidth: 1200, margin: '0 auto' }}>
         <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
           <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#6366f1', letterSpacing: '0.1em', marginBottom: 12, textTransform: 'uppercase' }}>For Technical Teams</div>
@@ -301,7 +301,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── Testimonials ─── */}
+      {
       <section style={{ padding: '80px 5%', background: 'rgba(255,255,255,0.015)', borderTop: '1px solid rgba(255,255,255,0.05)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
@@ -328,7 +328,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── FAQs ─── */}
+      {
       <section style={{ padding: '100px 5%', maxWidth: 800, margin: '0 auto' }}>
         <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
           <h2 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.5rem)', fontWeight: 800 }}>Frequently Asked Questions</h2>
@@ -351,7 +351,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── CTA ─── */}
+      {
       <section style={{ padding: '80px 5%', textAlign: 'center' }}>
         <FadeIn>
           <div style={{ maxWidth: 800, margin: '0 auto', padding: '60px 5%', borderRadius: 24, background: 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08))', border: '1px solid rgba(99,102,241,0.25)', position: 'relative', overflow: 'hidden' }}>
@@ -370,7 +370,7 @@ export default function LandingPage() {
         </FadeIn>
       </section>
 
-      {/* ─── Footer ─── */}
+      {
       <footer style={{ padding: '40px', borderTop: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center', marginBottom: 16 }}>
           <div style={{ width: 28, height: 28, borderRadius: 8, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

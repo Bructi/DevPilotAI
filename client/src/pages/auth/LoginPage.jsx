@@ -69,7 +69,7 @@ export default function LoginPage() {
   );
 }
 
-// ─── Register Page ─────────────────────────────────────────────────────────────
+
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Valid email required'),
@@ -132,11 +132,11 @@ export function RegisterPage() {
   );
 }
 
-// ─── Shared Auth Wrapper ───────────────────────────────────────────────────────
+
 export function AuthPageWrapper({ title, subtitle, children }) {
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0f', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: 'Inter, sans-serif', position: 'relative', overflow: 'hidden' }}>
-      {/* Background */}
+      {
       <div style={{ position: 'absolute', top: '20%', left: '20%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', bottom: '20%', right: '20%', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px)', backgroundSize: '40px 40px', pointerEvents: 'none' }} />
@@ -144,7 +144,7 @@ export function AuthPageWrapper({ title, subtitle, children }) {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
         style={{ width: '100%', maxWidth: 440, position: 'relative' }}>
 
-        {/* Logo */}
+        {
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 28 }}>
             <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 24px rgba(99,102,241,0.4)' }}>
@@ -156,7 +156,7 @@ export function AuthPageWrapper({ title, subtitle, children }) {
           <p style={{ color: '#64748b', fontSize: '0.9rem' }}>{subtitle}</p>
         </div>
 
-        {/* Form card */}
+        {
         <div style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 20, padding: '32px', boxShadow: '0 20px 60px rgba(0,0,0,0.4)' }}>
           {children}
         </div>
@@ -165,7 +165,7 @@ export function AuthPageWrapper({ title, subtitle, children }) {
   );
 }
 
-// ─── Form Field ────────────────────────────────────────────────────────────────
+
 export function FormField({ label, icon, error, children }) {
   return (
     <div style={{ position: 'relative' }}>

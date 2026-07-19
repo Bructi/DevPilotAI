@@ -1,4 +1,4 @@
-// Fully connected project pages with real AI backend integration
+
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Bot, Sparkles, Send, Loader2, FileText, Plus, Users, UserPlus,
@@ -17,7 +17,7 @@ import { useProjectStore } from '../../store';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-// ─── Markdown renderer (lightweight) ─────────────────────────────────────────
+
 function MdContent({ content }) {
   return (
     <div className="md-content">
@@ -28,7 +28,7 @@ function MdContent({ content }) {
   );
 }
 
-// ─── AI Assistant Page ─────────────────────────────────────────────────────────
+
 export function AIAssistantPage() {
   const { projectId } = useParams();
   const { currentProject } = useProjectStore();
@@ -82,7 +82,7 @@ export function AIAssistantPage() {
     ]);
   };
 
-  // Sprint planning state
+  
   const [sprintForm, setSprintForm] = useState({
     project_name: currentProject?.name || '',
     backlog_items: '',
@@ -95,7 +95,7 @@ export function AIAssistantPage() {
   const [reviewResult, setReviewResult] = useState('');
   const [reviewLoading, setReviewLoading] = useState(false);
 
-  // Added states for tasks 2, 3, 6
+  
   const [projectPlanForm, setProjectPlanForm] = useState({ project_name: '', project_description: '', team_size: 1, deadline_weeks: 4, tech_stack: '' });
   const [projectPlanResult, setProjectPlanResult] = useState('');
   const [projectPlanLoading, setProjectPlanLoading] = useState(false);
@@ -152,7 +152,7 @@ export function AIAssistantPage() {
     }
   };
 
-  // Doc generation state
+  
   const [docForm, setDocForm] = useState({
     project_name: currentProject?.name || '',
     project_description: currentProject?.description || '',
@@ -162,7 +162,7 @@ export function AIAssistantPage() {
   const [docResult, setDocResult] = useState('');
   const [docLoading, setDocLoading] = useState(false);
 
-  // Code review state
+  
   const [codeForm, setCodeForm] = useState({ code: '', language: 'javascript', context: '' });
   const [codeResult, setCodeResult] = useState('');
   const [codeLoading, setCodeLoading] = useState(false);
@@ -187,7 +187,7 @@ export function AIAssistantPage() {
     toast.success('Copied to clipboard');
   };
 
-  // ─── Chat ─────────────────────────────────────────────────────────────────
+  
   const sendMessage = useCallback(async () => {
     if (!input.trim() || loading) return;
     const userMsg = { role: 'user', content: input, timestamp: new Date() };
@@ -197,7 +197,7 @@ export function AIAssistantPage() {
     setLoading(true);
 
     try {
-      // Build history for API (exclude initial greeting)
+      
       const history = currentMessages.slice(1).map(m => ({ role: m.role, content: m.content }));
       const projectContext = currentProject
         ? `Project: ${currentProject.name}. Description: ${currentProject.description || 'N/A'}. Status: ${currentProject.status || 'active'}.`
@@ -229,7 +229,7 @@ export function AIAssistantPage() {
     }
   }, [input, loading, messages, currentProject]);
 
-  // ─── Sprint Planning ───────────────────────────────────────────────────────
+  
   const runSprintPlanning = async () => {
     if (!sprintForm.project_name || !sprintForm.backlog_items.trim()) {
       toast.error('Project name and backlog items are required');
@@ -255,7 +255,7 @@ export function AIAssistantPage() {
     }
   };
 
-  // ─── Document Generation ───────────────────────────────────────────────────
+  
   const runDocGeneration = async () => {
     if (!docForm.project_name || !docForm.project_description) {
       toast.error('Project name and description are required');
@@ -275,7 +275,7 @@ export function AIAssistantPage() {
     }
   };
 
-  // ─── Code Review ──────────────────────────────────────────────────────────
+  
   const runCodeReview = async () => {
     if (!codeForm.code.trim()) {
       toast.error('Please paste some code to review');
@@ -330,7 +330,7 @@ export function AIAssistantPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 130px)', gap: 0 }}>
-      {/* Header */}
+      {
       <div style={{ paddingBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -345,7 +345,7 @@ export function AIAssistantPage() {
         </div>
       </div>
 
-      {/* Tabs */}
+      {
       <div style={{ display: 'flex', gap: 4, marginBottom: 16, background: 'var(--bg-glass)', padding: 4, borderRadius: 12, width: 'fit-content', border: '1px solid var(--border-color)' }}>
         {tabs.map(tab => (
           <button key={tab.id} onClick={() => setActiveTab(tab.id)}
@@ -362,11 +362,11 @@ export function AIAssistantPage() {
         ))}
       </div>
 
-      {/* ─── CHAT TAB ─────────────────────────────────────────────────────── */}
+      {
       {activeTab === 'chat' && (
         <div className="flex-stack" style={{ flex: 1, display: 'flex', gap: 20, minHeight: 0 }}>
           
-          {/* Main Chat Area */}
+          {
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, overflow: 'hidden', minHeight: 0 }}>
             <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
             {messages.map((msg, i) => (
@@ -411,7 +411,7 @@ export function AIAssistantPage() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Suggestions */}
+          {
           <div style={{ padding: '16px', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
               {suggestions.map(s => (
@@ -444,7 +444,7 @@ export function AIAssistantPage() {
           </div>
         </div>
 
-        {/* Chat History Sidebar */}
+        {
         <div className="hidden-mobile" style={{ width: 280, display: 'flex', flexDirection: 'column', gap: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 20, overflowY: 'auto' }}>
           <button onClick={startNewChat} style={{ ...btnPrimary, width: '100%', justifyContent: 'center' }}>
             <Plus size={16} /> New Chat
@@ -470,7 +470,7 @@ export function AIAssistantPage() {
       </div>
       )}
 
-      {/* ─── SPRINT PLANNER TAB ────────────────────────────────────────────── */}
+      {
       {activeTab === 'sprint' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: sprintResult ? '1fr 1.5fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -524,7 +524,7 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {/* ─── DOC GENERATOR TAB ─────────────────────────────────────────────── */}
+      {
       {activeTab === 'docs' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: docResult ? '380px 1fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -571,7 +571,7 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {/* ─── CODE REVIEW TAB ─────────────────────────────────────────────────── */}
+      {
       {activeTab === 'review' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: codeResult ? '1fr 1.2fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -620,7 +620,7 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {/* ─── PROJECT PLANNER TAB ────────────────────────────────────────────── */}
+      {
       {activeTab === 'project_planner' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: projectPlanResult ? '1fr 1.5fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -668,7 +668,7 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {/* ─── GITHUB TAB ──────────────────────────────────────────────────────── */}
+      {
       {activeTab === 'github' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: githubAnalysis ? '1fr 1.5fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -709,7 +709,7 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {/* Inline styles for markdown */}
+      {
       <style>{`
         @keyframes aiPulse { 0%, 80%, 100% { transform: scale(0); opacity: 0.3; } 40% { transform: scale(1); opacity: 1; } }
         .md-content { color: #cbd5e1; font-size: 0.95rem; line-height: 1.75; }
@@ -737,7 +737,7 @@ export function AIAssistantPage() {
   );
 }
 
-// ─── Analytics Page ────────────────────────────────────────────────────────────
+
 export function AnalyticsPage() {
   const [overview, setOverview] = useState({ totalProjects: 0, activeTasks: 0, completedProjects: 0 });
   const { projectId } = useParams();
@@ -883,7 +883,7 @@ export function AnalyticsPage() {
   );
 }
 
-// ─── Team Page ─────────────────────────────────────────────────────────────────
+
 export function TeamPage() {
   const { projectId } = useParams();
   const [showInvite, setShowInvite] = useState(false);
@@ -954,7 +954,7 @@ export function TeamPage() {
         try {
           await projectAPI.addMember(projectId, { user_id: tm.id, role: importRole });
         } catch(e) {
-          // ignore already exists
+          
         }
       }
       
@@ -1097,7 +1097,7 @@ export function TeamPage() {
   );
 }
 
-// ─── Documents Page ────────────────────────────────────────────────────────────
+
 export function DocumentsPage() {
   const { projectId } = useParams();
   const { currentProject } = useProjectStore();
@@ -1139,7 +1139,7 @@ export function DocumentsPage() {
       const res = await aiAPI.getDocuments(projectId);
       setSavedDocs(res.data.documents || []);
     } catch (err) {
-      // Ignore
+      
     }
   }, [projectId]);
 

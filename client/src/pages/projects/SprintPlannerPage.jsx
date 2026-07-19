@@ -45,7 +45,7 @@ export default function SprintPlannerPage() {
         </div>
       </div>
 
-      {/* AI Banner */}
+      {
       <div style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08))', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 16, padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Sparkles size={22} color="white" />
@@ -187,7 +187,7 @@ function SprintCard({ sprint, projectId }) {
   );
 }
 
-// ─── Sprint Retrospective Modal ───────────────────────────────────────────────
+
 function SprintRetrospectiveModal({ sprint, projectId, onClose }) {
   const [retroData, setRetroData] = useState(null);
 

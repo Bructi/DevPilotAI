@@ -9,7 +9,7 @@ const themes = [
   { value: 'amoled', icon: Monitor, label: 'AMOLED' },
 ];
 
-// Breadcrumb builder
+
 const useBreadcrumbs = () => {
   const location = useLocation();
   const parts = location.pathname.split('/').filter(Boolean);
@@ -49,12 +49,12 @@ export default function Topbar() {
       zIndex: 30,
       gap: 16,
     }}>
-      {/* Mobile menu */}
+      {
       <button className="btn btn-ghost btn-icon" onClick={() => setSidebarOpen(true)} style={{ display: 'none' }}>
         <Menu size={20} />
       </button>
 
-      {/* Breadcrumbs */}
+      {
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, overflow: 'hidden' }}>
         {breadcrumbs.map((crumb, i) => (
           <React.Fragment key={`${crumb.to}-${i}`}>
@@ -75,9 +75,9 @@ export default function Topbar() {
         ))}
       </div>
 
-      {/* Actions */}
+      {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {/* Search */}
+        {
         <button
           className="btn btn-ghost btn-icon"
           onClick={() => setSearchOpen(true)}
@@ -87,7 +87,7 @@ export default function Topbar() {
           <Search size={18} />
         </button>
 
-        {/* AI Quick Access */}
+        {
         <button
           className="btn btn-sm"
           style={{
@@ -102,7 +102,7 @@ export default function Topbar() {
           <span style={{ display: 'none' }}>AI</span>
         </button>
 
-        {/* Theme toggle */}
+        {
         <div style={{ position: 'relative' }}>
           <button
             className="btn btn-ghost btn-icon"
@@ -141,7 +141,7 @@ export default function Topbar() {
           )}
         </div>
 
-        {/* Notifications */}
+        {
         <Link to="/notifications" style={{ position: 'relative', textDecoration: 'none' }}>
           <button className="btn btn-ghost btn-icon" style={{ color: '#94a3b8' }} title="Notifications">
             <Bell size={18} />
@@ -159,7 +159,7 @@ export default function Topbar() {
           </button>
         </Link>
 
-        {/* User Avatar */}
+        {
         <Link to="/profile" style={{ textDecoration: 'none' }}>
           <div className="avatar avatar-sm" style={{ cursor: 'pointer', border: '2px solid rgba(99,102,241,0.4)' }}>
             {user?.avatar && user.avatar.length > 500 ? (
