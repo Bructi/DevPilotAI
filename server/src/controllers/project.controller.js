@@ -1,8 +1,7 @@
-const Project = require('../models/mongo/Project.model');
-const Task = require('../models/mongo/Task.model');
-const { ActivityLog } = require('../models/mongo/index');
+const Project = require('../models/sqlite/Project.model');
+const Task = require('../models/sqlite/Task.model');
 const User = require('../models/sqlite/User.model');
-const { UserRole, Role } = require('../models/sqlite/index');
+const { UserRole, Role, ActivityLog } = require('../models/sqlite/index');
 const { sendEmail } = require('../utils/email.service');
 
 
@@ -204,17 +203,18 @@ exports.removeMember = async (req, res) => {
 exports.getProjectStats = async (req, res) => {
   try {
     const projectId = req.params.id;
-    const taskCounts = await Task.aggregate([
-      { $match: { project_id: require('mongoose').Types.ObjectId.createFromHexString(projectId), is_deleted: false } },
-      { $group: { _id: '$status', count: { $sum: 1 }, points: { $sum: '$story_points' } } },
-    ]);
+    const tasks = await Task.find({ project_id: projectId, is_deleted: false }).lean();
 
     const stats = { total: 0, by_status: {}, total_points: 0, completed_points: 0 };
-    taskCounts.forEach(({ _id, count, points }) => {
-      stats.by_status[_id] = { count, points: points || 0 };
-      stats.total += count;
-      stats.total_points += points || 0;
-      if (_id === 'completed') stats.completed_points += points || 0;
+    tasks.forEach((task) => {
+      const st = task.status || 'backlog';
+      const pts = Number(task.story_points) || 0;
+      if (!stats.by_status[st]) stats.by_status[st] = { count: 0, points: 0 };
+      stats.by_status[st].count += 1;
+      stats.by_status[st].points += pts;
+      stats.total += 1;
+      stats.total_points += pts;
+      if (st === 'completed') stats.completed_points += pts;
     });
     stats.completion_rate = stats.total > 0 ? Math.round((stats.by_status.completed?.count || 0) / stats.total * 100) : 0;
 

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../store';
 import { authAPI } from '../../services/api';
@@ -23,7 +23,7 @@ export default function AuthCallback() {
     } else {
       navigate('/login');
     }
-  }, []);
+  }, [navigate, params, setAuth, setToken]);
 
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f8fafc', fontFamily: 'Inter, sans-serif' }}>

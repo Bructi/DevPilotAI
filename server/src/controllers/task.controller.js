@@ -1,7 +1,6 @@
-const Task = require('../models/mongo/Task.model');
-const Project = require('../models/mongo/Project.model');
-const { ActivityLog, Notification } = require('../models/mongo/index');
-const mongoose = require('mongoose');
+const Task = require('../models/sqlite/Task.model');
+const Project = require('../models/sqlite/Project.model');
+const { ActivityLog, Notification } = require('../models/sqlite/index');
 const { sendNotificationToUser } = require('../sockets/socketHandlers');
 
 
@@ -148,6 +147,8 @@ exports.deleteTask = async (req, res) => {
     const task = await Task.findByIdAndUpdate(req.params.taskId, { is_deleted: true }, { new: true });
     if (!task) return res.status(404).json({ error: 'Task not found' });
 
+    await updateProjectProgress(task.project_id);
+
     const io = req.app.get('io');
     io?.to(`project:${task.project_id}`).emit('task:deleted', { taskId: task._id });
 
@@ -175,12 +176,9 @@ exports.addComment = async (req, res) => {
 
 
 const updateProjectProgress = async (projectId) => {
-  const counts = await Task.aggregate([
-    { $match: { project_id: new mongoose.Types.ObjectId(projectId.toString()), is_deleted: false } },
-    { $group: { _id: '$status', count: { $sum: 1 } } },
-  ]);
-  const total = counts.reduce((s, c) => s + c.count, 0);
-  const completed = counts.find(c => c._id === 'completed')?.count || 0;
+  const tasks = await Task.find({ project_id: projectId.toString(), is_deleted: false }).lean();
+  const total = tasks.length;
+  const completed = tasks.filter(t => t.status === 'completed').length;
   await Project.findByIdAndUpdate(projectId, {
     'progress.total_tasks': total,
     'progress.completed_tasks': completed,

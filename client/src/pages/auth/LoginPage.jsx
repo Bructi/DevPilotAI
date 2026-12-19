@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, Rocket, ArrowRight, Loader2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Terminal, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -27,7 +26,7 @@ export default function LoginPage() {
     try {
       const res = await authAPI.login(data);
       setAuth(res.data.user, res.data.accessToken);
-      toast.success(`Welcome back, ${res.data.user.name}! 👋`);
+      toast.success(`Signed in as ${res.data.user.name}`);
       navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Login failed. Please try again.');
@@ -37,33 +36,57 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthPageWrapper title="Welcome back" subtitle="Sign in to your DevPilot account">
-      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <FormField label="Email Address" icon={<Mail size={16} />} error={errors.email?.message}>
-          <input type="email" placeholder="you@example.com" className="input" style={{ paddingLeft: 40 }} {...register('email')} />
+    <AuthPageWrapper title="Sign in" subtitle="Access your DevPilot workspace">
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <FormField label="Email" icon={<Mail size={15} />} error={errors.email?.message}>
+          <input type="email" placeholder="you@example.com" className="input" style={{ paddingLeft: 38 }} {...register('email')} />
         </FormField>
 
-        <FormField label="Password" icon={<Lock size={16} />} error={errors.password?.message}>
+        <FormField label="Password" icon={<Lock size={15} />} error={errors.password?.message}>
           <div style={{ position: 'relative' }}>
-            <input type={showPassword ? 'text' : 'password'} placeholder="Your password" className="input" style={{ paddingLeft: 40, paddingRight: 40 }} {...register('password')} />
-            <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}>
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            <input type={showPassword ? 'text' : 'password'} placeholder="Your password" className="input" style={{ paddingLeft: 38, paddingRight: 38 }} {...register('password')} />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
         </FormField>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Link to="/forgot-password" style={{ fontSize: '0.85rem', color: '#6366f1', textDecoration: 'none' }}>Forgot password?</Link>
+          <Link to="/forgot-password" style={{ fontSize: '0.84rem', color: 'var(--color-primary-light)', textDecoration: 'none' }}>Forgot password?</Link>
         </div>
 
-        <button type="submit" disabled={loading} className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: 4 }}>
-          {loading ? <Loader2 size={18} className="animate-spin" /> : <><ArrowRight size={18} /> Sign In</>}
+        <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '11px 18px' }}>
+          {loading ? <Loader2 size={16} className="animate-spin" /> : 'Sign in'}
         </button>
 
-        <p style={{ textAlign: 'center', color: '#64748b', fontSize: '0.9rem' }}>
-          Don't have an account?{' '}
-          <Link to="/register" style={{ color: '#6366f1', textDecoration: 'none', fontWeight: 600 }}>Create one free</Link>
+        <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.86rem' }}>
+          No account yet?{' '}
+          <Link to="/register" style={{ color: 'var(--color-primary-light)', textDecoration: 'none', fontWeight: 600 }}>Create workspace</Link>
         </p>
+
+        <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: 14, marginTop: 2 }}>
+          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 8 }}>Quick Demo Login (Password@123)</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {[
+              { label: 'Riya', email: 'riya.sharma@devpilot.dev' },
+              { label: 'Arjun', email: 'arjun.mehta@devpilot.dev' },
+              { label: 'Kabir', email: 'kabir.verma@devpilot.dev' },
+              { label: 'Neha', email: 'neha.patel@devpilot.dev' },
+              { label: 'Vikram', email: 'vikram.singh@devpilot.dev' },
+            ].map((demo) => (
+              <button
+                key={demo.email}
+                type="button"
+                disabled={loading}
+                onClick={() => onSubmit({ email: demo.email, password: 'Password@123' })}
+                className="btn btn-secondary btn-sm"
+                style={{ fontSize: '0.76rem', padding: '4px 10px' }}
+              >
+                {demo.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </form>
     </AuthPageWrapper>
   );
@@ -89,7 +112,7 @@ export function RegisterPage() {
     try {
       const res = await authAPI.register({ name: data.name, email: data.email, password: data.password });
       setAuth(res.data.user, res.data.accessToken);
-      toast.success(`Welcome to DevPilot AI, ${res.data.user.name}! 🚀`);
+      toast.success(`Workspace ready for ${res.data.user.name}`);
       navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Registration failed. Please try again.');
@@ -99,19 +122,19 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthPageWrapper title="Create your account" subtitle="Join thousands of developers using DevPilot AI">
-      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <AuthPageWrapper title="Create workspace" subtitle="Start managing sprints, tasks, and AI reviews">
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <FormField label="Full Name" error={errors.name?.message}>
-          <input type="text" placeholder="John Doe" className="input" {...register('name')} />
+          <input type="text" placeholder="Aniket Dhoke" className="input" {...register('name')} />
         </FormField>
-        <FormField label="Email Address" error={errors.email?.message}>
+        <FormField label="Email" error={errors.email?.message}>
           <input type="email" placeholder="you@example.com" className="input" {...register('email')} />
         </FormField>
         <FormField label="Password" error={errors.password?.message}>
           <div style={{ position: 'relative' }}>
-            <input type={showPassword ? 'text' : 'password'} placeholder="Min 6 characters" className="input" style={{ paddingRight: 40 }} {...register('password')} />
-            <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}>
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            <input type={showPassword ? 'text' : 'password'} placeholder="Min 6 characters" className="input" style={{ paddingRight: 38 }} {...register('password')} />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
         </FormField>
@@ -119,13 +142,13 @@ export function RegisterPage() {
           <input type="password" placeholder="Repeat password" className="input" {...register('confirmPassword')} />
         </FormField>
 
-        <button type="submit" disabled={loading} className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: 4 }}>
-          {loading ? <Loader2 size={18} className="animate-spin" /> : <><Rocket size={18} /> Create Account</>}
+        <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '11px 18px', marginTop: 4 }}>
+          {loading ? <Loader2 size={16} className="animate-spin" /> : 'Create account'}
         </button>
 
-        <p style={{ textAlign: 'center', color: '#64748b', fontSize: '0.9rem' }}>
+        <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.86rem' }}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: '#6366f1', textDecoration: 'none', fontWeight: 600 }}>Sign in</Link>
+          <Link to="/login" style={{ color: 'var(--color-primary-light)', textDecoration: 'none', fontWeight: 600 }}>Sign in</Link>
         </p>
       </form>
     </AuthPageWrapper>
@@ -135,50 +158,52 @@ export function RegisterPage() {
 
 export function AuthPageWrapper({ title, subtitle, children }) {
   return (
-    <div style={{ minHeight: '100vh', background: '#0a0a0f', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: 'Inter, sans-serif', position: 'relative', overflow: 'hidden' }}>
-      {
-      <div style={{ position: 'absolute', top: '20%', left: '20%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '20%', right: '20%', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px)', backgroundSize: '40px 40px', pointerEvents: 'none' }} />
-
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-        style={{ width: '100%', maxWidth: 440, position: 'relative' }}>
-
-        {
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 28 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 24px rgba(99,102,241,0.4)' }}>
-              <Rocket size={22} color="white" />
+    <div style={{
+      minHeight: '100vh',
+      background: 'var(--bg-primary)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '24px',
+    }}>
+      <div style={{ width: '100%', maxWidth: 410 }}>
+        <div style={{ marginBottom: 24 }}>
+          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 9, textDecoration: 'none', marginBottom: 24, color: 'var(--text-primary)' }}>
+            <div style={{ width: 30, height: 30, borderRadius: 7, background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Terminal size={15} color="#04120c" strokeWidth={2.5} />
             </div>
-            <span style={{ fontSize: '1.3rem', fontWeight: 800, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>DevPilot AI</span>
+            <span style={{ fontSize: '1rem', fontWeight: 700, letterSpacing: '-0.02em' }}>DevPilot</span>
           </Link>
-          <h1 style={{ color: '#f8fafc', fontSize: '1.6rem', fontWeight: 800, marginBottom: 8 }}>{title}</h1>
-          <p style={{ color: '#64748b', fontSize: '0.9rem' }}>{subtitle}</p>
+          <h1 style={{ color: 'var(--text-primary)', fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', marginBottom: 6 }}>{title}</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>{subtitle}</p>
         </div>
 
-        {
-        <div style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 20, padding: '32px', boxShadow: '0 20px 60px rgba(0,0,0,0.4)' }}>
+        <div style={{
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-color)',
+          borderRadius: 12,
+          padding: 28,
+        }}>
           {children}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
-
 export function FormField({ label, icon, error, children }) {
   return (
-    <div style={{ position: 'relative' }}>
-      <label className="label">{label}</label>
+    <div className="form-group">
+      <label className="label" style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{label}</label>
       <div style={{ position: 'relative' }}>
         {icon && (
-          <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none', zIndex: 1 }}>
+          <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none', zIndex: 1 }}>
             {icon}
           </div>
         )}
         {children}
       </div>
-      {error && <span style={{ fontSize: '0.78rem', color: '#ef4444', marginTop: 4, display: 'block' }}>{error}</span>}
+      {error && <span style={{ fontSize: '0.76rem', color: 'var(--color-danger)' }}>{error}</span>}
     </div>
   );
 }

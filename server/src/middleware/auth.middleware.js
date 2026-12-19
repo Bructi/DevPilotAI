@@ -47,12 +47,14 @@ exports.optionalAuth = async (req, res, next) => {
         req.user = { userId: user.id, email: user.email, name: user.name };
       }
     }
-  } catch (err) { 
+  } catch {
+    // Optional auth: ignore invalid/expired tokens
+  }
   next();
 };
 
 
-const Project = require('../models/mongo/Project.model');
+const Project = require('../models/sqlite/Project.model');
 
 exports.requireProjectRole = (...allowedRoles) => {
   return async (req, res, next) => {

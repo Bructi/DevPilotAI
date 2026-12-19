@@ -1,9 +1,7 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  FolderKanban, CheckCircle2, Clock, Zap, TrendingUp,
+  FolderKanban, CheckCircle2, Zap, TrendingUp,
   ArrowRight, Plus, Activity, Bot, Sparkles, Target,
 } from 'lucide-react';
 import { analyticsAPI, projectAPI } from '../services/api';
@@ -21,70 +19,68 @@ export default function DashboardPage() {
   const { data: projectsData } = useQuery({ queryKey: ['projects-recent'], queryFn: () => projectAPI.getAll({ limit: 6, sort: '-updatedAt' }).then(r => r.data) });
 
   const stats = [
-    { label: 'Total Projects', value: overview?.totalProjects ?? '–', icon: FolderKanban, color: '#6366f1', bg: 'rgba(99,102,241,0.12)' },
-    { label: 'Active Tasks', value: overview?.activeTasks ?? '–', icon: Target, color: '#3b82f6', bg: 'rgba(59,130,246,0.12)' },
-    { label: 'Completed', value: overview?.completedProjects ?? '–', icon: CheckCircle2, color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
-    { label: 'AI Suggestions', value: '24', icon: Sparkles, color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
+    { label: 'Total Projects', value: overview?.totalProjects ?? '–', icon: FolderKanban, color: 'var(--color-primary-light)' },
+    { label: 'Active Tasks', value: overview?.activeTasks ?? '–', icon: Target, color: 'var(--color-info)' },
+    { label: 'Completed Projects', value: overview?.completedProjects ?? '–', icon: CheckCircle2, color: 'var(--color-success)' },
+    { label: 'Active Sprints', value: overview?.activeSprints ?? '–', icon: Zap, color: 'var(--color-warning)' },
   ];
+
+  const recentProjects = projectsData?.projects || [];
+  const primaryProjectId = recentProjects[0]?._id;
 
   const greetingHour = new Date().getHours();
   const greeting = greetingHour < 12 ? 'Good morning' : greetingHour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
-      {
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <h1 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: 4, color: 'var(--text-primary)' }}>
-              {greeting}, {user?.name?.split(' ')[0] || 'Developer'} 👋
-            </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
-              {format(new Date(), 'EEEE, MMMM do yyyy')} · Here's your project overview
-            </p>
-          </div>
-          <Link to="/projects?new=true" className="btn btn-primary" style={{ gap: 8 }}>
-            <Plus size={16} /> New Project
-          </Link>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+        <div>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 700, letterSpacing: '-0.025em', marginBottom: 4, color: 'var(--text-primary)' }}>
+            {greeting}, {user?.name?.split(' ')[0] || 'Developer'}
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem' }}>
+            {format(new Date(), 'EEEE, MMMM do yyyy')} · Engineering overview
+          </p>
         </div>
-      </motion.div>
+        <Link to="/projects?new=true" className="btn btn-primary" style={{ gap: 8, textDecoration: 'none' }}>
+          <Plus size={15} /> New Project
+        </Link>
+      </div>
 
-      {
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
-        {stats.map((stat, i) => (
-          <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 16, transition: 'all 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
-            >
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: stat.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <stat.icon size={22} style={{ color: stat.color }} />
-              </div>
-              <div>
-                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1 }}>{stat.value}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: 2 }}>{stat.label}</div>
-              </div>
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+        gap: 1,
+        background: 'var(--border-color)',
+        border: '1px solid var(--border-color)',
+        borderRadius: 12,
+        overflow: 'hidden',
+      }}>
+        {stats.map((stat) => (
+          <div key={stat.label} style={{ background: 'var(--bg-secondary)', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500, marginBottom: 4 }}>{stat.label}</div>
+              <div className="mono" style={{ fontSize: '1.55rem', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.1 }}>{stat.value}</div>
             </div>
-          </motion.div>
+            <stat.icon size={18} style={{ color: stat.color, flexShrink: 0 }} />
+          </div>
         ))}
       </div>
 
-      {
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24 }}>
+      <div className="dashboard-main-grid">
 
-        {
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-              <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>Recent Projects</h2>
-              <Link to="/projects" style={{ fontSize: '0.8rem', color: '#6366f1', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
+        <div>
+          <div className="card" style={{ padding: 22 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 600, letterSpacing: '-0.01em', color: 'var(--text-primary)' }}>Recent Projects</h2>
+              <Link to="/projects" style={{ fontSize: '0.8rem', color: 'var(--color-primary-light)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
                 View all <ArrowRight size={12} />
               </Link>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {projectsData?.projects?.length > 0 ? (
-                projectsData.projects.map(project => (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {recentProjects.length > 0 ? (
+                recentProjects.map(project => (
                   <ProjectCard key={project._id} project={project} />
                 ))
               ) : (
@@ -92,52 +88,48 @@ export default function DashboardPage() {
               )}
             </div>
           </div>
-        </motion.div>
+        </div>
 
-        {
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}
-          style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-          {
-          <div style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1))', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 20, padding: 24 }}>
+          <div className="card" style={{ padding: 22, borderColor: 'rgba(94,106,210,0.3)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Bot size={18} color="white" />
+              <div style={{ width: 34, height: 34, borderRadius: 8, background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Bot size={17} color="white" />
               </div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)' }}>AI Assistant</div>
-                <div style={{ fontSize: '0.7rem', color: '#818cf8' }}>Powered by DevPilot AI</div>
+                <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-primary)' }}>AI Assistant</div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--color-primary-light)' }}>DevPilot AI Engine</div>
               </div>
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: 16, lineHeight: 1.5 }}>
-              Get AI help with sprint planning, code review, documentation, and project analysis.
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', marginBottom: 14, lineHeight: 1.5 }}>
+              Generate sprint plans, review code, and draft technical docs from your project context.
             </p>
-            <Link to="/projects" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', background: 'rgba(99,102,241,0.2)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10, textDecoration: 'none', color: '#818cf8', fontSize: '0.85rem', fontWeight: 600, transition: 'all 0.2s' }}>
-              <Sparkles size={14} /> Start AI Chat
+            <Link to={primaryProjectId ? `/projects/${primaryProjectId}/ai` : '/projects'} className="btn btn-secondary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center', fontSize: '0.84rem' }}>
+              <Sparkles size={14} /> Open AI Assistant
             </Link>
           </div>
 
-          {
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24 }}>
-            <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Activity size={16} style={{ color: '#10b981' }} /> Quick Actions
+          <div className="card" style={{ padding: 22 }}>
+            <h3 style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Activity size={15} style={{ color: 'var(--color-success)' }} /> Quick Actions
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
-                { label: 'Create a new project', to: '/projects?new=true', icon: FolderKanban, color: '#6366f1' },
-                { label: 'Plan a sprint', to: '/projects', icon: Zap, color: '#8b5cf6' },
-                { label: 'Review analytics', to: '/projects', icon: TrendingUp, color: '#10b981' },
+                { label: 'Create a new project', to: '/projects?new=true', icon: FolderKanban, color: '#5e6ad2' },
+                { label: 'Plan a sprint', to: primaryProjectId ? `/projects/${primaryProjectId}/sprints` : '/projects', icon: Zap, color: '#828fff' },
+                { label: 'Review analytics', to: primaryProjectId ? `/projects/${primaryProjectId}/analytics` : '/projects', icon: TrendingUp, color: '#27a644' },
               ].map(action => (
-                <Link key={action.label} to={action.to} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'var(--bg-glass)', border: '1px solid var(--border-color)', borderRadius: 10, textDecoration: 'none', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 500, transition: 'all 0.2s' }}
+                <Link key={action.label} to={action.to} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: 8, textDecoration: 'none', color: 'var(--text-secondary)', fontSize: '0.84rem', fontWeight: 500, transition: 'all 0.15s' }}
                   onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-glass-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-glass)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-tertiary)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
                 >
                   <action.icon size={14} style={{ color: action.color }} /> {action.label} <ArrowRight size={12} style={{ marginLeft: 'auto' }} />
                 </Link>
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

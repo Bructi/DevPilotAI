@@ -1,39 +1,30 @@
-const mongoose = require('mongoose');
+const path = require('path');
 const { Sequelize } = require('sequelize');
 
-
-const connectMongoDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/devpilot_ai');
-    console.log('✅ MongoDB connected successfully');
-  } catch (error) {
-    console.error('❌ MongoDB connection error:', error.message);
-    process.exit(1);
-  }
-};
-
-mongoose.connection.on('disconnected', () => {
-  console.warn('⚠️  MongoDB disconnected');
-});
-
-
-const dialect = process.env.DB_DIALECT || 'sqlite';
+const storagePath = process.env.SQLITE_STORAGE
+  ? path.resolve(__dirname, '../..', process.env.SQLITE_STORAGE)
+  : path.resolve(__dirname, '../../devpilot_ai.sqlite');
 
 const sequelize = new Sequelize({
-  dialect: dialect,
-  storage: process.env.SQLITE_STORAGE || './devpilot_ai.sqlite',
+  dialect: 'sqlite',
+  storage: storagePath,
   logging: false,
 });
 
 const connectSQL = async () => {
   try {
     await sequelize.authenticate();
-    console.log(`✅ SQLite connected successfully`);
-    await sequelize.sync({ alter: true });
-    console.log(`✅ SQLite models synchronized`);
+    console.log('✅ SQLite connected successfully');
 
-    
+    // Load all SQLite models before sync
+    require('./../models/sqlite/User.model');
+    require('./../models/sqlite/Project.model');
+    require('./../models/sqlite/Task.model');
     const { Role } = require('../models/sqlite/index');
+
+    await sequelize.sync();
+    console.log('✅ SQLite models synchronized');
+
     const defaultRoles = [
       { name: 'admin', description: 'Full access to all project resources' },
       { name: 'project_manager', description: 'Can manage sprints, tasks, and team' },
@@ -46,9 +37,9 @@ const connectSQL = async () => {
     }
     console.log('✅ Roles seeded');
   } catch (error) {
-    console.warn(`⚠️  SQLite not available:`, error);
-    console.warn(`    The app will run with MongoDB only. Auth requires SQLite.`);
+    console.error('❌ SQLite connection error:', error);
+    process.exit(1);
   }
 };
 
-module.exports = { connectMongoDB, connectSQL, sequelize };
+module.exports = { connectSQL, sequelize };

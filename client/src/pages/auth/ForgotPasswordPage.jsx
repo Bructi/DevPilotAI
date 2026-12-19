@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
+import { authAPI } from '../../services/api';
 
 const schema = z.object({ email: z.string().email('Valid email required') });
 

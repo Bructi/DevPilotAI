@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "description": "AI-Powered Software Development and Project Management Platform",
   "scripts": {
-    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:all": "concurrently \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:ai\"",
+    "dev": "concurrently -n SERVER,CLIENT,AI -c cyan,magenta,yellow \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:ai\"",
+    "dev:core": "concurrently -n SERVER,CLIENT -c cyan,magenta \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:all": "npm run dev",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client",
     "dev:ai": "cd ai-engine && python main.py",

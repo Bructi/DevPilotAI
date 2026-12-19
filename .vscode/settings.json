@@ -3,5 +3,6 @@
         "": true
     },
     "search.useGlobalIgnoreFiles": true,
-    "search.useParentIgnoreFiles": true
+    "search.useParentIgnoreFiles": true,
+    "python.terminal.useEnvFile": true
 }

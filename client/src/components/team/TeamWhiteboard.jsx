@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 import { useAuthStore } from '../../store';
@@ -10,31 +10,38 @@ import {
   Loader2, PenTool, CheckCircle2
 } from 'lucide-react';
 
-export default function TeamWhiteboard({ team }) {
+export default function TeamWhiteboard({ team, fullscreen = false }) {
   const { user } = useAuthStore();
   const [initialData, setInitialData] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [onlineCount, setOnlineCount] = useState(1);
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [isConnected, setIsConnected] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadedTeamId, setLoadedTeamId] = useState(null);
+  const isLoading = loadedTeamId !== team.id;
 
   const excalidrawAPI = useRef(null);
   const socketRef = useRef(null);
   const isUpdatingRef = useRef(false);
   const containerRef = useRef(null);
   const saveTimerRef = useRef(null);
+  const emitTimerRef = useRef(null);
+  const lastSavedSigRef = useRef('');
 
   
   useEffect(() => {
-    setIsLoading(true);
+    let cancelled = false;
     const fetchWhiteboard = async () => {
       try {
         const res = await teamAPI.getWhiteboard(team.id);
+        if (cancelled) return;
         if (res.data.whiteboard) {
+          const els = res.data.whiteboard.elements || [];
+          lastSavedSigRef.current = JSON.stringify(els.map(e => [e.id, e.version, e.isDeleted]));
           setInitialData({
-            elements: res.data.whiteboard.elements || [],
+            elements: els,
             appState: {
               ...(res.data.whiteboard.appState || {}),
               collaborators: new Map(),
@@ -42,16 +49,19 @@ export default function TeamWhiteboard({ team }) {
             scrollToContent: true,
           });
         } else {
+          lastSavedSigRef.current = '[]';
           setInitialData({ elements: [], appState: { collaborators: new Map() } });
         }
       } catch {
+        if (cancelled) return;
         toast.error('Failed to load whiteboard');
         setInitialData({ elements: [], appState: { collaborators: new Map() } });
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setLoadedTeamId(team.id);
       }
     };
     fetchWhiteboard();
+    return () => { cancelled = true; };
   }, [team.id]);
 
   
@@ -62,7 +72,7 @@ export default function TeamWhiteboard({ team }) {
 
     if (socket) {
       socket.emit('team:whiteboard:join', { teamId: team.id });
-      setIsConnected(socket.connected);
+      queueMicrotask(() => setIsConnected(socket.connected));
 
       const handleUpdate = ({ elements }) => {
         if (!excalidrawAPI.current || isUpdatingRef.current) return;
@@ -91,26 +101,6 @@ export default function TeamWhiteboard({ team }) {
   }, [team.id, user]);
 
   
-  const onChange = useCallback((elements, appState) => {
-    if (isUpdatingRef.current) return;
-
-    
-    if (socketRef.current?.connected) {
-      socketRef.current.emit('team:whiteboard:update', {
-        teamId: team.id,
-        elements,
-        appState: { viewBackgroundColor: appState.viewBackgroundColor },
-      });
-    }
-
-    
-    clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => {
-      saveToDb(elements, appState);
-    }, 2000);
-  }, [team.id]);
-
-  
   const saveToDb = useCallback(async (elements, appState) => {
     try {
       setIsSaving(true);
@@ -118,13 +108,39 @@ export default function TeamWhiteboard({ team }) {
         elements,
         appState: { viewBackgroundColor: appState?.viewBackgroundColor },
       });
-      setLastSaved(new Date());
+      const now = new Date();
+      setLastSaved(now);
+      setNowMs(now.getTime());
     } catch {
-      
+      // ignore autosave errors
     } finally {
       setIsSaving(false);
     }
   }, [team.id]);
+
+  const onChange = useCallback((elements, appState) => {
+    if (isUpdatingRef.current) return;
+
+    const sig = JSON.stringify(elements.map(e => [e.id, e.version, e.isDeleted]));
+    if (sig === lastSavedSigRef.current) return;
+    lastSavedSigRef.current = sig;
+
+    if (socketRef.current?.connected) {
+      clearTimeout(emitTimerRef.current);
+      emitTimerRef.current = setTimeout(() => {
+        socketRef.current?.emit('team:whiteboard:update', {
+          teamId: team.id,
+          elements,
+          appState: { viewBackgroundColor: appState.viewBackgroundColor },
+        });
+      }, 50);
+    }
+
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      saveToDb(elements, appState);
+    }, 1500);
+  }, [team.id, saveToDb]);
 
   const handleManualSave = () => {
     if (!excalidrawAPI.current) return;
@@ -151,12 +167,21 @@ export default function TeamWhiteboard({ team }) {
   }, []);
 
   
-  useEffect(() => () => clearTimeout(saveTimerRef.current), []);
+  useEffect(() => () => {
+    clearTimeout(saveTimerRef.current);
+    clearTimeout(emitTimerRef.current);
+  }, []);
 
   
+  useEffect(() => {
+    if (!lastSaved) return;
+    const id = setInterval(() => setNowMs(Date.now()), 10000);
+    return () => clearInterval(id);
+  }, [lastSaved]);
+
   const formatLastSaved = () => {
     if (!lastSaved) return null;
-    const diff = Math.round((Date.now() - lastSaved) / 1000);
+    const diff = Math.max(0, Math.round((nowMs - lastSaved.getTime()) / 1000));
     if (diff < 5) return 'just now';
     if (diff < 60) return `${diff}s ago`;
     return `${Math.round(diff / 60)}m ago`;
@@ -195,46 +220,42 @@ export default function TeamWhiteboard({ team }) {
       ref={containerRef}
       style={{
         display: 'flex', flexDirection: 'column',
-        borderRadius: isFullscreen ? 0 : 16,
-        border: isFullscreen ? 'none' : '1px solid var(--border-color)',
+        borderRadius: isFullscreen || fullscreen ? 0 : 12,
+        border: isFullscreen || fullscreen ? 'none' : '1px solid var(--border-color)',
         overflow: 'hidden',
-        background: '#1a1a2e',
-        height: isFullscreen ? '100vh' : 'calc(100vh - 240px)',
-        minHeight: isFullscreen ? '100vh' : 500,
+        background: 'var(--bg-primary)',
+        height: isFullscreen || fullscreen ? '100vh' : 'calc(100vh - 220px)',
+        minHeight: isFullscreen || fullscreen ? '100vh' : 520,
       }}
     >
-      {
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '10px 16px',
-        background: 'rgba(20, 20, 40, 0.95)',
-        backdropFilter: 'blur(12px)',
-        borderBottom: '1px solid rgba(99, 102, 241, 0.15)',
+        paddingLeft: fullscreen ? 140 : 16,
+        background: 'var(--bg-secondary)',
+        borderBottom: '1px solid var(--border-color)',
         flexShrink: 0,
         zIndex: 10,
       }}>
-        {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: 'linear-gradient(135deg, #6366f1, #a855f7)',
+            width: 30, height: 30, borderRadius: 7,
+            background: 'var(--color-primary)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <PenTool size={16} color="#fff" />
+            <PenTool size={15} color="#04120c" />
           </div>
           <div>
-            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff', lineHeight: 1.2 }}>
-              {team.name}
+            <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+              {team.name || 'Team Whiteboard'}
             </div>
-            <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', lineHeight: 1.2 }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1.2 }}>
               Collaborative Whiteboard
             </div>
           </div>
         </div>
 
-        {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 5,
             padding: '4px 10px', borderRadius: 20,
@@ -247,7 +268,6 @@ export default function TeamWhiteboard({ team }) {
             {isConnected ? 'Live' : 'Offline'}
           </div>
 
-          {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 5,
             padding: '4px 10px', borderRadius: 20,
@@ -259,7 +279,6 @@ export default function TeamWhiteboard({ team }) {
             {onlineCount} online
           </div>
 
-          {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 5,
             fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)',
@@ -271,7 +290,6 @@ export default function TeamWhiteboard({ team }) {
             ) : null}
           </div>
 
-          {
           <button
             onClick={handleManualSave}
             title="Save now"
@@ -289,7 +307,6 @@ export default function TeamWhiteboard({ team }) {
             <Save size={14} /> Save
           </button>
 
-          {
           <button
             onClick={toggleFullscreen}
             title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
@@ -311,7 +328,6 @@ export default function TeamWhiteboard({ team }) {
         </div>
       </div>
 
-      {
       <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
         <Excalidraw
           excalidrawAPI={(api) => { excalidrawAPI.current = api; }}

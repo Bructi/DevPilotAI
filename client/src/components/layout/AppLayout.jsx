@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
@@ -42,7 +42,6 @@ export default function AppLayout() {
 
   return (
     <div className="app-layout">
-      {
       {sidebarOpen && (
         <div
           style={{
@@ -55,7 +54,7 @@ export default function AppLayout() {
 
       <Sidebar />
       <Topbar />
-      <main className="main-content animate-fade-in" style={{ marginLeft: sidebarCollapsed ? '72px' : 'var(--sidebar-width)', transition: 'margin-left 0.3s ease' }}>
+      <main className={`main-content ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
         <div className="page-content">
           <Outlet />
         </div>

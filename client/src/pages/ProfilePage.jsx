@@ -1,11 +1,11 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useAuthStore } from '../store';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
-  User, Mail, GitBranch, Calendar, Edit2, Save, X, Camera,
-  Star, GitFork, ExternalLink, Users, BookOpen,
-  Loader2, CheckCircle2, AlertCircle, Unlink, RefreshCw,
+  Mail, GitBranch, Calendar, Edit2, Save, X, Camera,
+  Star, ExternalLink, Users, BookOpen,
+  CheckCircle2, Unlink, 
 } from 'lucide-react';
 
 
@@ -46,13 +46,13 @@ export default function ProfilePage() {
   const [showJiraInput, setShowJiraInput] = useState(false);
 
   
-  const { data: githubData, isLoading: ghLoading, refetch: refetchGh } = useQuery({
+  const { data: githubData, isLoading: ghLoading } = useQuery({
     queryKey: ['github-integration'],
     queryFn: () => userAPI.getGithubData().then(r => r.data),
   });
 
   
-  const { data: jiraData, isLoading: jiraLoading, refetch: refetchJira } = useQuery({
+  const { data: jiraData, isLoading: jiraLoading } = useQuery({
     queryKey: ['jira-integration'],
     queryFn: () => userAPI.getJiraData().then(r => r.data),
   });
@@ -156,14 +156,11 @@ export default function ProfilePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900 }}>
 
-      {
       <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 32, position: 'relative', overflow: 'hidden' }}>
-        {
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4)' }} />
 
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap', marginTop: 8 }}>
-          {
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <div style={{
               width: 96, height: 96, borderRadius: '50%',
@@ -177,7 +174,6 @@ export default function ProfilePage() {
                 ? <img src={displayAvatar} alt={user?.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} onError={(e) => e.target.style.display = 'none'} />
                 : (user?.name?.[0]?.toUpperCase() || 'U')}
 
-              {
               {isEditing && (
                 <div
                   onClick={() => fileInputRef.current?.click()}
@@ -199,7 +195,6 @@ export default function ProfilePage() {
             <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleAvatarChange} />
           </div>
 
-          {
           <div style={{ flex: 1, minWidth: 220 }}>
             {isEditing ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 400 }}>
@@ -240,7 +235,6 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {
           <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
             {!isEditing ? (
               <button onClick={() => setIsEditing(true)} className="btn btn-secondary btn-sm">
@@ -260,10 +254,8 @@ export default function ProfilePage() {
         </div>
       </motion.div>
 
-      {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 20 }}>
 
-        {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, height: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
@@ -287,7 +279,6 @@ export default function ProfilePage() {
 
             {githubData?.connected ? (
               <>
-                {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, padding: '12px 14px', background: 'var(--bg-glass)', borderRadius: 12 }}>
                   <img src={githubData.data.avatar} alt={githubData.data.username} style={{ width: 44, height: 44, borderRadius: '50%', border: '2px solid rgba(99,102,241,0.3)' }} />
                   <div style={{ flex: 1 }}>
@@ -309,7 +300,6 @@ export default function ProfilePage() {
                     </div>
                   ))}
                 </div>
-                {
                 {reposData?.repos?.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Recent Repos</div>
@@ -365,7 +355,6 @@ export default function ProfilePage() {
           </div>
         </motion.div>
 
-        {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, height: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
@@ -389,7 +378,6 @@ export default function ProfilePage() {
 
             {jiraData?.connected ? (
               <>
-                {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, padding: '12px 14px', background: 'var(--bg-glass)', borderRadius: 12 }}>
                   {jiraData.data.avatar
                     ? <img src={jiraData.data.avatar} alt={jiraData.data.display_name} style={{ width: 44, height: 44, borderRadius: '50%', border: '2px solid rgba(38,132,255,0.3)' }} />
@@ -402,7 +390,6 @@ export default function ProfilePage() {
                     </a>
                   </div>
                 </div>
-                {
                 {jiraProjectsData?.projects?.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Projects</div>

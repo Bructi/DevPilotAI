@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const { authenticate } = require('../middleware/auth.middleware');
-const { AiConversation, Document, Sprint, ActivityLog } = require('../models/mongo/index');
-const Task = require('../models/mongo/Task.model');
-const Project = require('../models/mongo/Project.model');
+const { AiConversation, Document, Sprint, ActivityLog } = require('../models/sqlite/index');
+const Task = require('../models/sqlite/Task.model');
+const Project = require('../models/sqlite/Project.model');
 const UserModel = require('../models/sqlite/User.model');
 
 
@@ -11,27 +11,46 @@ const AI_ENGINE_URL = process.env.AI_ENGINE_URL || 'http://localhost:8000';
 
 
 const proxyToAI = async (endpoint, body) => {
-  const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
-  const response = await fetch(`${AI_ENGINE_URL}${endpoint}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({ detail: 'AI engine error' }));
-    throw new Error(err.detail || 'AI engine request failed');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(`${AI_ENGINE_URL}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ detail: 'AI engine error' }));
+      const error = new Error(err.detail || 'AI engine request failed');
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      const error = new Error('AI engine request timed out');
+      error.status = 504;
+      throw error;
+    }
+    if (err.cause?.code === 'ECONNREFUSED' || err.code === 'ECONNREFUSED') {
+      const error = new Error('AI engine is offline. Start ai-engine on port 8000.');
+      error.status = 503;
+      throw error;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeout);
   }
-  return response.json();
 };
 
 
 router.get('/health', async (req, res) => {
   try {
-    const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
     const response = await fetch(`${AI_ENGINE_URL}/health`);
     const data = await response.json();
     res.json({ ...data, proxy: 'server', ai_engine_url: AI_ENGINE_URL });
-  } catch (err) {
+  } catch {
     res.status(503).json({ status: 'unavailable', error: 'AI engine is not running', ai_engine_url: AI_ENGINE_URL });
   }
 });

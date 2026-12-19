@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Plus, Loader2, UserPlus, Settings, Activity, Shield, Trash2, Edit2, Search, ArrowRight, User, MessageSquare, Send } from 'lucide-react';
+import { Users, Plus, Loader2, Settings, Activity, Trash2, Edit2, User, MessageSquare, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { teamAPI, userAPI, aiAPI } from '../services/api';
 import { connectSocket } from '../services/socket';
@@ -19,15 +19,8 @@ export default function TeamsPage() {
   });
 
   const teams = teamsData?.teams || [];
-  
-  
-  React.useEffect(() => {
-    if (teams.length > 0 && !selectedTeamId) {
-      setSelectedTeamId(teams[0].id);
-    }
-  }, [teams, selectedTeamId]);
-
-  const selectedTeam = teams.find(t => t.id === selectedTeamId);
+  const activeTeamId = selectedTeamId ?? teams[0]?.id ?? null;
+  const selectedTeam = teams.find(t => t.id === activeTeamId);
 
   const createTeamMutation = useMutation({
     mutationFn: (data) => teamAPI.create(data),
@@ -61,7 +54,6 @@ export default function TeamsPage() {
   return (
     <div style={{ display: 'flex', height: 'calc(100vh - 60px)', overflow: 'hidden' }}>
       
-      {
       <div style={{ width: 320, borderRight: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', background: 'var(--bg-card)' }}>
         <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>My Teams</h2>
@@ -82,25 +74,25 @@ export default function TeamsPage() {
                 key={team.id}
                 onClick={() => setSelectedTeamId(team.id)}
                 style={{
-                  padding: '12px 16px',
-                  borderRadius: 12,
+                  padding: '10px 12px',
+                  borderRadius: 10,
                   cursor: 'pointer',
-                  marginBottom: 8,
-                  background: selectedTeamId === team.id ? 'rgba(99,102,241,0.1)' : 'transparent',
-                  border: `1px solid ${selectedTeamId === team.id ? 'rgba(99,102,241,0.3)' : 'transparent'}`,
-                  transition: 'all 0.2s'
+                  marginBottom: 6,
+                  background: activeTeamId === team.id ? 'rgba(16,185,129,0.1)' : 'transparent',
+                  border: `1px solid ${activeTeamId === team.id ? 'rgba(16,185,129,0.3)' : 'transparent'}`,
+                  transition: 'all 0.15s'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 8, background: 'linear-gradient(135deg, #6366f1, #a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold' }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 8, background: activeTeamId === team.id ? 'var(--color-primary)' : 'var(--bg-tertiary)', border: '1px solid var(--border-color-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: activeTeamId === team.id ? '#04120c' : 'var(--text-primary)', fontWeight: 700, flexShrink: 0 }}>
                     {team.name.charAt(0).toUpperCase()}
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: selectedTeamId === team.id ? '#6366f1' : 'var(--text-primary)' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: activeTeamId === team.id ? 'var(--color-primary-light)' : 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {team.name}
                     </h4>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {team.description || 'No description'}
+                      {(team.description || 'No description').replace(/\\n/g, ' ')}
                     </p>
                   </div>
                 </div>
@@ -110,8 +102,7 @@ export default function TeamsPage() {
         </div>
       </div>
 
-      {
-      <div style={{ flex: 1, overflowY: 'auto', background: 'var(--bg-default)' }}>
+      <div style={{ flex: 1, overflowY: 'auto', background: 'var(--bg-primary)' }}>
         {selectedTeam ? (
           <TeamWorkspace team={selectedTeam} />
         ) : (
@@ -122,7 +113,6 @@ export default function TeamsPage() {
         )}
       </div>
 
-      {
       {showCreate && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 32, width: 420 }}>
@@ -175,26 +165,25 @@ function TeamWorkspace({ team }) {
       width: '100%',
       boxSizing: 'border-box',
     }}>
-      {
       {!isWhiteboard && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 32 }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: 'linear-gradient(135deg, #6366f1, #a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '2rem', fontWeight: 800 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+          <div style={{ width: 52, height: 52, borderRadius: 12, background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#04120c', fontSize: '1.5rem', fontWeight: 700, flexShrink: 0 }}>
             {team.name.charAt(0).toUpperCase()}
           </div>
-          <div>
-            <h1 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>{team.name}</h1>
-            <p style={{ color: 'var(--text-muted)', margin: '4px 0 0 0', fontSize: '1rem' }}>Team Workspace</p>
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ fontSize: '1.65rem', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--text-primary)', margin: 0 }}>{team.name}</h1>
+            <p style={{ color: 'var(--text-muted)', margin: '2px 0 0 0', fontSize: '0.88rem' }}>Team Workspace</p>
           </div>
         </div>
       )}
 
-      {
       <div style={{
-        display: 'flex', gap: 24,
+        display: 'flex', gap: 22,
         borderBottom: '1px solid var(--border-color)',
-        marginBottom: isWhiteboard ? 0 : 32,
+        marginBottom: isWhiteboard ? 0 : 24,
         padding: isWhiteboard ? '0 20px' : '0',
-        background: isWhiteboard ? 'var(--bg-card)' : 'transparent',
+        background: isWhiteboard ? 'var(--bg-secondary)' : 'transparent',
+        overflowX: 'auto',
       }}>
         {tabs.map(tab => {
           const Icon = tab.icon;
@@ -205,24 +194,24 @@ function TeamWorkspace({ team }) {
               onClick={() => setActiveTab(tab.id)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 8,
-                padding: '14px 4px',
+                padding: '12px 4px',
                 background: 'none', border: 'none',
-                color: isActive ? '#6366f1' : 'var(--text-secondary)',
-                fontWeight: isActive ? 700 : 500,
-                borderBottom: `2px solid ${isActive ? '#6366f1' : 'transparent'}`,
+                color: isActive ? 'var(--color-primary-light)' : 'var(--text-muted)',
+                fontWeight: isActive ? 600 : 500,
+                borderBottom: `2px solid ${isActive ? 'var(--color-primary)' : 'transparent'}`,
                 cursor: 'pointer',
-                transition: 'all 0.2s',
+                transition: 'all 0.15s',
                 marginBottom: -1,
-                fontSize: '0.88rem',
+                fontSize: '0.86rem',
+                whiteSpace: 'nowrap',
               }}
             >
-              <Icon size={16} /> {tab.label}
+              <Icon size={15} /> {tab.label}
             </button>
           )
         })}
       </div>
 
-      {
       <div style={{ animation: 'fadeIn 0.3s ease' }}>
         {activeTab === 'overview' && <TabOverview team={team} />}
         {activeTab === 'chat' && <TabChat team={team} />}
@@ -284,7 +273,7 @@ function TabChat({ team }) {
       await teamAPI.sendMessage(team.id, { content, type: 'text' });
       setContent('');
       
-    } catch(err) {
+    } catch {
       toast.error('Failed to send message');
     } finally {
       setSending(false);
@@ -294,27 +283,27 @@ function TabChat({ team }) {
   if (isLoading) return <Loader2 className="animate-spin" />;
 
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 250px)' }}>
-      <div style={{ flex: 1, padding: 24, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 270px)', minHeight: 420, padding: 0, overflow: 'hidden' }}>
+      <div style={{ flex: 1, padding: '18px 20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {messages.length === 0 ? (
           <div style={{ textAlign: 'center', color: 'var(--text-muted)', marginTop: 40 }}>
-            <MessageSquare size={48} style={{ opacity: 0.5, marginBottom: 16 }} />
-            <p>No messages yet. Say hello to the team!</p>
+            <MessageSquare size={40} style={{ opacity: 0.4, margin: '0 auto 12px' }} />
+            <p style={{ fontSize: '0.9rem' }}>No messages yet. Say hello to the team!</p>
           </div>
         ) : (
           messages.map(msg => (
-            <div key={msg._id} style={{ display: 'flex', gap: 12 }}>
-              <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#6366f122', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366f1', fontWeight: 'bold' }}>
+            <div key={msg._id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(16,185,129,0.14)', border: '1px solid rgba(16,185,129,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary-light)', fontWeight: 600, fontSize: '0.82rem', flexShrink: 0 }}>
                 {msg.sender_name ? msg.sender_name[0].toUpperCase() : 'U'}
               </div>
-              <div>
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
-                  <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{msg.sender_name || 'Unknown User'}</span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  <span style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--text-primary)' }}>{msg.sender_name || 'Unknown User'}</span>
+                  <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                     {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
-                <div style={{ background: 'var(--bg-default)', padding: '10px 14px', borderRadius: '0 12px 12px 12px', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                <div style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', padding: '8px 12px', borderRadius: '2px 10px 10px 10px', fontSize: '0.88rem', color: 'var(--text-secondary)', display: 'inline-block', maxWidth: '100%', wordBreak: 'break-word' }}>
                   {msg.content}
                 </div>
               </div>
@@ -324,8 +313,8 @@ function TabChat({ team }) {
         <div ref={chatEndRef} />
       </div>
       
-      <div style={{ padding: 20, borderTop: '1px solid var(--border-color)' }}>
-        <form onSubmit={handleSend} style={{ display: 'flex', gap: 12 }}>
+      <div style={{ padding: '14px 18px', borderTop: '1px solid var(--border-color)', background: 'var(--bg-secondary)' }}>
+        <form onSubmit={handleSend} style={{ display: 'flex', gap: 10 }}>
           <input 
             value={content} 
             onChange={e => setContent(e.target.value)} 
@@ -360,7 +349,7 @@ function TabOverview({ team }) {
         content: `Give a 2 sentence fun and encouraging "Team Pulse" for a team named "${team.name}" which has ${data?.members?.length || 0} members. Description: ${team.description || 'None'}.`
       }]);
       setAiPulse(res.data.content || res.data.reply);
-    } catch(err) {
+    } catch {
       toast.error('Failed to generate AI pulse');
     } finally {
       setPulseLoading(false);
@@ -369,26 +358,26 @@ function TabOverview({ team }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div className="card" style={{ padding: 24 }}>
-        <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: 12 }}>About this team</h3>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{team.description || 'No description provided for this team.'}</p>
+      <div className="card" style={{ padding: 22 }}>
+        <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>About this team</h3>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.9rem' }}>{(team.description || 'No description provided for this team.').replace(/\\n/g, ' ')}</p>
       </div>
       
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-        <div className="card" style={{ padding: 24, display: 'flex', alignItems: 'center', gap: 20 }}>
-          <div style={{ padding: 16, background: 'rgba(99,102,241,0.1)', borderRadius: 12, color: '#6366f1' }}>
-            <Users size={32} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+        <div className="card" style={{ padding: 22, display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ padding: 12, background: 'rgba(16,185,129,0.12)', borderRadius: 10, color: 'var(--color-primary-light)' }}>
+            <Users size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '2rem', fontWeight: 800 }}>{data?.members?.length || 0}</div>
-            <div style={{ color: 'var(--text-muted)' }}>Total Members</div>
+            <div className="mono" style={{ fontSize: '1.7rem', fontWeight: 600 }}>{data?.members?.length || 0}</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>Total Members</div>
           </div>
         </div>
         
-        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#a855f7', fontWeight: 700 }}>
-              <Activity size={20} /> AI Team Pulse
+        <div className="card" style={{ padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-primary-light)', fontWeight: 600, fontSize: '0.92rem' }}>
+              <Activity size={16} /> AI Team Pulse
             </div>
             {!aiPulse && (
               <button onClick={generatePulse} disabled={pulseLoading} className="btn btn-ghost btn-sm">
@@ -467,7 +456,6 @@ function TabMembers({ team }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {
       <div className="card" style={{ padding: 24, display: 'flex', alignItems: 'flex-end', gap: 16 }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600, display: 'block', marginBottom: 6 }}>Invite Member by Email</label>
@@ -478,11 +466,10 @@ function TabMembers({ team }) {
         </button>
       </div>
 
-      {
       <div className="card" style={{ overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>
-            <tr style={{ background: 'var(--bg-default)', borderBottom: '1px solid var(--border-color)' }}>
+            <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-color)' }}>
               <th style={{ padding: '16px 24px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase' }}>Member</th>
               <th style={{ padding: '16px 24px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase' }}>Status</th>
               <th style={{ padding: '16px 24px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase' }}>Role</th>
@@ -494,7 +481,7 @@ function TabMembers({ team }) {
               <tr key={m.id} style={{ borderBottom: '1px solid var(--border-color)', opacity: m.status === 'invited' ? 0.7 : 1 }}>
                 <td style={{ padding: '16px 24px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#6366f122', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366f1', fontWeight: 'bold' }}>
+                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(16,185,129,0.14)', border: '1px solid rgba(16,185,129,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary-light)', fontWeight: 600, flexShrink: 0 }}>
                       {m.name ? m.name[0].toUpperCase() : <User size={16} />}
                     </div>
                     <span style={{ fontWeight: 500 }}>{m.name || 'Unknown User'}</span>
@@ -553,7 +540,7 @@ function TabSettings({ team }) {
       await teamAPI.update(team.id, { name, description: desc });
       toast.success('Team updated');
       queryClient.invalidateQueries(['teams']);
-    } catch(err) {
+    } catch {
       toast.error('Failed to update team');
     } finally {
       setLoading(false);
@@ -566,7 +553,7 @@ function TabSettings({ team }) {
       await teamAPI.delete(team.id);
       toast.success('Team deleted');
       queryClient.invalidateQueries(['teams']);
-    } catch(err) {
+    } catch {
       toast.error('Failed to delete team');
     }
   };
@@ -575,7 +562,7 @@ function TabSettings({ team }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
       <div className="card" style={{ padding: 32 }}>
         <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: 24, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Edit2 size={20} color="#6366f1" /> Team Profile
+          <Edit2 size={18} color="var(--color-primary-light)" /> Team Profile
         </h3>
         <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 500 }}>
           <div>

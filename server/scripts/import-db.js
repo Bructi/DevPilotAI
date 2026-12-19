@@ -1,16 +1,15 @@
 const fs = require('fs');
 const path = require('path');
-const mongoose = require('mongoose');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
-const Project = require('../src/models/mongo/Project.model');
-const Task = require('../src/models/mongo/Task.model');
-const { Sprint, ChatMessage, Notification, ActivityLog, AiConversation, Document, TeamWhiteboard } = require('../src/models/mongo');
+const { connectSQL } = require('../src/config/db');
+const Project = require('../src/models/sqlite/Project.model');
+const Task = require('../src/models/sqlite/Task.model');
+const { Sprint, ChatMessage, Notification, ActivityLog, AiConversation, Document, TeamWhiteboard } = require('../src/models/sqlite/index');
 
 const importDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/devpilot_ai');
-    console.log('✅ Connected to MongoDB');
+    await connectSQL();
 
     const filePath = path.join(__dirname, '..', 'mongo_data.json');
     if (!fs.existsSync(filePath)) {
@@ -20,7 +19,6 @@ const importDB = async () => {
 
     const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 
-    
     await Project.deleteMany({});
     await Task.deleteMany({});
     await Sprint.deleteMany({});
@@ -31,9 +29,8 @@ const importDB = async () => {
     await Document.deleteMany({});
     await TeamWhiteboard.deleteMany({});
 
-    console.log('✅ Cleared existing collections');
+    console.log('✅ Cleared existing SQLite project/task/collaboration tables');
 
-    
     if (data.projects?.length) await Project.insertMany(data.projects);
     if (data.tasks?.length) await Task.insertMany(data.tasks);
     if (data.sprints?.length) await Sprint.insertMany(data.sprints);
@@ -44,7 +41,7 @@ const importDB = async () => {
     if (data.documents?.length) await Document.insertMany(data.documents);
     if (data.teamWhiteboards?.length) await TeamWhiteboard.insertMany(data.teamWhiteboards);
 
-    console.log('✅ Data successfully imported into MongoDB!');
+    console.log('✅ Data successfully imported into SQLite!');
     process.exit(0);
   } catch (error) {
     console.error('❌ Import failed:', error);

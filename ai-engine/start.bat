@@ -1,6 +1,6 @@
 @echo off
 echo Starting DevPilot AI Engine...
-echo Model: LLaMA 3 via Ollama
+echo Model: Google Gemini
 echo Port: 8000
 echo.
 python main.py

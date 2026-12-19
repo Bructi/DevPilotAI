@@ -5,7 +5,7 @@ const { authenticate } = require('../middleware/auth.middleware');
 
 const sprintRouter = express.Router();
 sprintRouter.use(authenticate);
-const { Sprint } = require('../models/mongo/index');
+const { Sprint } = require('../models/sqlite/index');
 
 sprintRouter.get('/:projectId', async (req, res) => {
   try {
@@ -43,7 +43,7 @@ sprintRouter.patch('/:projectId/:sprintId/complete', async (req, res) => {
 sprintRouter.post('/:projectId/:sprintId/estimate', async (req, res) => {
   try {
     const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
-    const Task = require('../models/mongo/Task.model');
+    const Task = require('../models/sqlite/Task.model');
     const tasks = await Task.find({ sprint_id: req.params.sprintId, status: { $ne: 'completed' } });
     
     if (tasks.length === 0) return res.json({ message: 'No tasks to estimate' });
@@ -126,7 +126,7 @@ teamRouter.get('/:teamId/members', async (req, res) => {
 });
 teamRouter.post('/:teamId/members', async (req, res) => {
   try {
-    const { Notification } = require('../models/mongo/index');
+    const { Notification } = require('../models/sqlite/index');
     
     
     const existing = await TeamMember.findOne({ where: { team_id: req.params.teamId, user_id: req.body.user_id } });
@@ -161,7 +161,7 @@ teamRouter.post('/:teamId/members', async (req, res) => {
 teamRouter.post('/:teamId/invites/respond', async (req, res) => {
   try {
     const { action, notificationId } = req.body;
-    const { Notification } = require('../models/mongo/index');
+    const { Notification } = require('../models/sqlite/index');
     
     const member = await TeamMember.findOne({ where: { team_id: req.params.teamId, user_id: req.user.userId, status: 'invited' } });
     if (!member) return res.status(404).json({ error: 'No pending invite found' });
@@ -231,7 +231,7 @@ teamRouter.delete('/:teamId/members/:userId', async (req, res) => {
 
 teamRouter.get('/:teamId/chat', async (req, res) => {
   try {
-    const { ChatMessage } = require('../models/mongo/index');
+    const { ChatMessage } = require('../models/sqlite/index');
     const { page = 1, limit = 50 } = req.query;
     const messages = await ChatMessage.find({ team_id: req.params.teamId, is_deleted: false })
       .sort('-createdAt').skip((page - 1) * limit).limit(Number(limit)).lean();
@@ -250,7 +250,7 @@ teamRouter.get('/:teamId/chat', async (req, res) => {
 
 teamRouter.post('/:teamId/chat', async (req, res) => {
   try {
-    const { ChatMessage, Notification } = require('../models/mongo/index');
+    const { ChatMessage, Notification } = require('../models/sqlite/index');
     const message = await ChatMessage.create({
       ...req.body,
       team_id: req.params.teamId,
@@ -290,7 +290,7 @@ teamRouter.post('/:teamId/chat', async (req, res) => {
 
 teamRouter.get('/:teamId/whiteboard', async (req, res) => {
   try {
-    const { TeamWhiteboard } = require('../models/mongo/index');
+    const { TeamWhiteboard } = require('../models/sqlite/index');
     let whiteboard = await TeamWhiteboard.findOne({ team_id: req.params.teamId });
     if (!whiteboard) {
       whiteboard = await TeamWhiteboard.create({ team_id: req.params.teamId, elements: [], appState: {} });
@@ -301,7 +301,7 @@ teamRouter.get('/:teamId/whiteboard', async (req, res) => {
 
 teamRouter.put('/:teamId/whiteboard', async (req, res) => {
   try {
-    const { TeamWhiteboard } = require('../models/mongo/index');
+    const { TeamWhiteboard } = require('../models/sqlite/index');
     const { elements, appState } = req.body;
     let whiteboard = await TeamWhiteboard.findOne({ team_id: req.params.teamId });
     if (whiteboard) {
@@ -318,7 +318,7 @@ teamRouter.put('/:teamId/whiteboard', async (req, res) => {
 
 const chatRouter = express.Router({ mergeParams: true });
 chatRouter.use(authenticate);
-const { ChatMessage } = require('../models/mongo/index');
+const { ChatMessage } = require('../models/sqlite/index');
 
 chatRouter.get('/:projectId', async (req, res) => {
   const { channel = 'general', page = 1, limit = 50 } = req.query;
@@ -340,7 +340,7 @@ chatRouter.post('/:projectId', async (req, res) => {
 
 const notificationRouter = express.Router();
 notificationRouter.use(authenticate);
-const { Notification } = require('../models/mongo/index');
+const { Notification } = require('../models/sqlite/index');
 
 notificationRouter.get('/', async (req, res) => {
   try {
@@ -543,8 +543,8 @@ userRouter.delete('/integrations/jira', async (req, res) => {
 
 const analyticsRouter = express.Router();
 analyticsRouter.use(authenticate);
-const Project = require('../models/mongo/Project.model');
-const Task = require('../models/mongo/Task.model');
+const Project = require('../models/sqlite/Project.model');
+const Task = require('../models/sqlite/Task.model');
 
 analyticsRouter.get('/overview', async (req, res) => {
   const userId = req.user.userId;
@@ -557,7 +557,7 @@ analyticsRouter.get('/overview', async (req, res) => {
 });
 
 analyticsRouter.get('/project/:projectId/burndown', async (req, res) => {
-  const { Sprint } = require('../models/mongo/index');
+  const { Sprint } = require('../models/sqlite/index');
   const sprints = await Sprint.find({ project_id: req.params.projectId }).sort('-createdAt').limit(5);
   res.json({ sprints });
 });

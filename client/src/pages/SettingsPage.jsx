@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { User, Lock, Bell, Moon, Plug, Save, Loader2, Unlink, ExternalLink, Monitor, LogOut } from 'lucide-react';
 
 
@@ -53,7 +52,7 @@ function SessionsSettings({ cardStyle }) {
       await authAPI.revokeSession(id);
       toast.success('Session revoked');
       queryClient.invalidateQueries(['sessions']);
-    } catch (err) {
+    } catch {
       toast.error('Failed to revoke session');
     }
   };
@@ -200,7 +199,6 @@ export default function SettingsPage() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 24 }}>
-        {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {sections.map(s => (
             <button key={s.id} onClick={() => setActiveSection(s.id)}
@@ -210,10 +208,8 @@ export default function SettingsPage() {
           ))}
         </div>
 
-        {
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 18, padding: 28 }}>
 
-          {
           {activeSection === 'profile' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               <h2 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem', marginBottom: 4 }}>Profile Information</h2>
@@ -245,7 +241,6 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {
           {activeSection === 'appearance' && (
             <div>
               <h2 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem', marginBottom: 20 }}>Appearance</h2>
@@ -271,7 +266,6 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {
           {activeSection === 'security' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <div>
@@ -301,12 +295,10 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {
           {activeSection === 'sessions' && (
             <SessionsSettings cardStyle={cardStyle} />
           )}
 
-          {
           {activeSection === 'notifications' && (
             <div>
               <h2 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem', marginBottom: 20 }}>Notification Preferences</h2>
@@ -331,7 +323,6 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {
           {activeSection === 'integrations' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <div>
@@ -339,7 +330,6 @@ export default function SettingsPage() {
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Link your external accounts to pull live data into DevPilot AI.</p>
               </div>
 
-              {
               <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -388,7 +378,6 @@ export default function SettingsPage() {
                 )}
               </div>
 
-              {
               <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

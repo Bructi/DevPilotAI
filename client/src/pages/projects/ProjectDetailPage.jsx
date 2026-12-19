@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft, Kanban, Zap, Users, BarChart3, Bot, FileText,
-  Calendar, GitBranch, Settings, TrendingUp, Clock, Target,
-  CheckCircle2, AlertCircle, Edit, Trash2, Loader2, Globe,
+  Calendar, GitBranch, TrendingUp, Clock, Target,
+  CheckCircle2, AlertCircle, Edit, Trash2, Loader2, 
   Activity,
 } from 'lucide-react';
-import { projectAPI, taskAPI } from '../../services/api';
+import { projectAPI } from '../../services/api';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { useProjectStore } from '../../store';
@@ -97,12 +97,10 @@ export default function ProjectDetailPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {
       <Link to="/projects" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem' }}>
         <ArrowLeft size={14} /> Back to Projects
       </Link>
 
-      {
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
         style={{ background: `linear-gradient(135deg, ${statusColor}15, rgba(255,255,255,0.02))`, border: `1px solid ${statusColor}25`, borderRadius: 24, padding: '28px 32px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
@@ -143,7 +141,6 @@ export default function ProjectDetailPage() {
           </div>
         </div>
 
-        {
         <div style={{ marginTop: 24 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Overall Progress</span>
@@ -161,7 +158,6 @@ export default function ProjectDetailPage() {
         </div>
       </motion.div>
 
-      {
       {stats && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 14 }}>
           {[
@@ -183,7 +179,6 @@ export default function ProjectDetailPage() {
         </div>
       )}
 
-      {
       <div>
         <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 14 }}>Project Modules</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14 }}>
@@ -210,9 +205,7 @@ export default function ProjectDetailPage() {
         </div>
       </div>
 
-      {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-        {
         <div style={{ background: 'var(--bg-glass)', border: '1px solid var(--border-color)', borderRadius: 18, padding: 24 }}>
           <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, fontSize: '0.95rem' }}>Milestones</h3>
           {data.milestones?.length > 0 ? (
@@ -230,7 +223,6 @@ export default function ProjectDetailPage() {
           ) : <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No milestones defined</p>}
         </div>
 
-        {
         <div style={{ background: 'var(--bg-glass)', border: '1px solid var(--border-color)', borderRadius: 18, padding: 24 }}>
           <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, fontSize: '0.95rem' }}>Tech Stack</h3>
           {data.tech_stack?.length > 0 ? (
@@ -250,7 +242,6 @@ export default function ProjectDetailPage() {
         </div>
       </div>
 
-      {
       <div style={{ background: 'var(--bg-glass)', border: '1px solid var(--border-color)', borderRadius: 18, padding: 24 }}>
         <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Activity size={18} style={{ color: '#6366f1' }} /> Recent Activity
@@ -278,7 +269,6 @@ export default function ProjectDetailPage() {
         )}
       </div>
 
-      {
       {showEditModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 32, width: 420 }}>

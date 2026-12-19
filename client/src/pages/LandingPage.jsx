@@ -1,384 +1,333 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Rocket, Zap, Bot, BarChart3, Users, FileText, Kanban, Code2, ArrowRight,
-  Play, MessageSquare, BrainCircuit, CheckCircle2, ShieldCheck, Sparkles, Star
+  Terminal, Kanban, Zap, FileText, Code2, Users,
+  BarChart3, ShieldCheck, ChevronDown, Check, Sparkles,
 } from 'lucide-react';
 
-const AnimatedRobot = () => {
-  return (
-    <motion.div
-      initial={{ y: 0 }}
-      animate={{ y: [-15, 15, -15] }}
-      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-      style={{ position: 'relative', width: '100%', maxWidth: 360, height: 420, margin: '0 auto', zIndex: 10 }}
-    >
-      {
-      <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 20px 40px rgba(99,102,241,0.4))' }}>
-        {
-        <circle cx="200" cy="160" r="120" fill="url(#glow-grad)" opacity="0.5" />
-        
-        {
-        <motion.path 
-          d="M130 140 C130 100, 270 100, 270 140 L280 220 C280 260, 120 260, 130 220 Z" 
-          fill="url(#head-grad)" stroke="#818cf8" strokeWidth="4" 
-        />
-        
-        {
-        <path d="M145 150 C145 130, 255 130, 255 150 L260 210 C260 230, 140 230, 145 210 Z" fill="#0a0a0f" />
-        
-        {
-        <motion.rect 
-          x="165" y="165" width="25" height="15" rx="7.5" fill="#06b6d4"
-          animate={{ height: [15, 2, 15], y: [165, 171, 165] }}
-          transition={{ duration: 4, times: [0, 0.05, 0.1], repeat: Infinity, repeatDelay: 3 }}
-        />
-        <motion.rect 
-          x="210" y="165" width="25" height="15" rx="7.5" fill="#06b6d4"
-          animate={{ height: [15, 2, 15], y: [165, 171, 165] }}
-          transition={{ duration: 4, times: [0, 0.05, 0.1], repeat: Infinity, repeatDelay: 3 }}
-        />
-        
-        {
-        <path d="M200 110 L200 70" stroke="#818cf8" strokeWidth="6" strokeLinecap="round" />
-        <motion.circle 
-          cx="200" cy="65" r="12" fill="#06b6d4"
-          animate={{ opacity: [0.4, 1, 0.4] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-        />
-
-        {
-        <rect x="185" y="240" width="30" height="20" fill="#4f46e5" />
-        
-        {
-        <path d="M110 280 C110 250, 290 250, 290 280 L310 380 C310 410, 90 410, 110 380 Z" fill="url(#head-grad)" stroke="#818cf8" strokeWidth="4" />
-        
-        {
-        <circle cx="200" cy="320" r="35" fill="#0a0a0f" stroke="#06b6d4" strokeWidth="3" />
-        <motion.circle 
-          cx="200" cy="320" r="20" fill="#06b6d4"
-          animate={{ scale: [1, 1.2, 1], opacity: [0.7, 1, 0.7] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        />
-
-        <defs>
-          <linearGradient id="head-grad" x1="130" y1="100" x2="270" y2="260" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#312e81" />
-            <stop offset="1" stopColor="#1e1b4b" />
-          </linearGradient>
-          <radialGradient id="glow-grad" cx="200" cy="160" r="120" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#6366f1" />
-            <stop offset="1" stopColor="transparent" />
-          </radialGradient>
-        </defs>
-      </svg>
-      
-      {
-      <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, delay: 0.5, repeat: Infinity }}
-        style={{ position: 'absolute', top: '15%', left: '-5%', background: 'rgba(255,255,255,0.05)', backdropFilter: 'blur(10px)', padding: '10px 15px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', fontWeight: 600, color: '#10b981', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
-        <CheckCircle2 size={16} /> Code Reviewed
-      </motion.div>
-
-      <motion.div animate={{ y: [0, 10, 0] }} transition={{ duration: 3.5, delay: 1, repeat: Infinity }}
-        style={{ position: 'absolute', bottom: '25%', right: '-5%', background: 'rgba(255,255,255,0.05)', backdropFilter: 'blur(10px)', padding: '10px 15px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', fontWeight: 600, color: '#8b5cf6', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
-        <Zap size={16} /> Sprint Planned
-      </motion.div>
-    </motion.div>
-  );
+const WORKBENCH_TABS = {
+  board: {
+    label: 'Board',
+    title: 'Sprint 14 · Auth & SQLite Migration',
+    items: [
+      { id: 'DP-104', title: 'Migrate session store to SQLite', tag: 'Backend', status: 'In Progress', points: 5 },
+      { id: 'DP-107', title: 'Add Ctrl+K command palette to topbar', tag: 'Frontend', status: 'Done', points: 3 },
+      { id: 'DP-112', title: 'Configure Gemini 2.5 Flash proxy timeout', tag: 'AI Engine', status: 'Review', points: 2 },
+    ],
+  },
+  sprint: {
+    label: 'Sprint',
+    title: 'Capacity & Velocity Forecast',
+    summary: '24 story points scoped · 3 engineers · 10 working days',
+    bars: [
+      { label: 'Backend & DB', pct: 85 },
+      { label: 'Client UI', pct: 68 },
+      { label: 'AI Workflows', pct: 92 },
+    ],
+  },
+  review: {
+    label: 'AI Review',
+    title: 'Gemini 2.5 Flash · Static Analysis',
+    code: [
+      { type: 'ctx', text: 'const controller = new AbortController();' },
+      { type: 'ctx', text: 'const timeout = setTimeout(() => controller.abort(), 30000);' },
+      { type: 'ok', text: '✓ Timeout guard prevents hanging proxy requests on ECONNREFUSED.' },
+      { type: 'ok', text: '✓ Returns structured 503 status when AI engine is offline.' },
+    ],
+  },
 };
 
-const laymanSteps = [
-  { icon: MessageSquare, color: '#06b6d4', title: '1. Tell It What You Want', desc: 'No technical jargon required. Just describe your app or project idea in plain English to Dev Copilot.' },
-  { icon: BrainCircuit, color: '#8b5cf6', title: '2. It Plans Everything', desc: 'Dev Copilot automatically creates your tasks, estimates timelines, and writes all the boring documentation for you.' },
-  { icon: Rocket, color: '#10b981', title: '3. Watch It Build', desc: 'Invite your developers (or use it yourself). Dev Copilot tracks progress, reviews code, and ensures the project finishes on time.' }
+const WORKFLOW_STEPS = [
+  { num: '01', title: 'Describe', desc: 'Write a feature brief or import an existing GitHub repository directly into a workspace.' },
+  { num: '02', title: 'Plan', desc: 'Break epics into estimated tasks, assign story points, and scope balanced sprints.' },
+  { num: '03', title: 'Build', desc: 'Track execution on a real-time Kanban board alongside team chat and shared whiteboards.' },
+  { num: '04', title: 'Ship', desc: 'Run AI code reviews, generate technical docs, and monitor velocity from one console.' },
 ];
 
-const features = [
-  { icon: Kanban, color: '#6366f1', title: 'Smart Kanban Board', desc: 'Drag-and-drop task management synced in real-time.' },
-  { icon: Bot, color: '#8b5cf6', title: 'Dev Copilot Chat', desc: 'Your 24/7 AI manager. Ask it anything about your project.' },
-  { icon: FileText, color: '#10b981', title: 'Auto Documentation', desc: 'Generates requirements and API docs instantly.' },
-  { icon: Code2, color: '#f59e0b', title: 'AI Code Review', desc: 'Detect bugs and security issues automatically.' },
-  { icon: Zap, color: '#ef4444', title: 'Agile Sprint Planner', desc: 'Organize backlog and launch sprints with AI-driven task estimation.' },
-  { icon: BarChart3, color: '#ec4899', title: 'Advanced Analytics', desc: 'Visualize project velocity, burndown charts, and team productivity.' },
-  { icon: Users, color: '#06b6d4', title: 'Team Collaboration', desc: 'Seamlessly invite developers, designers, and stakeholders to your workspace.' },
-  { icon: ShieldCheck, color: '#14b8a6', title: 'Secure Access', desc: 'Role-based access control to keep your project data and code safe.' },
-  { icon: Rocket, color: '#3b82f6', title: 'One-Click Deploy', desc: 'Integrate your CI/CD pipelines to deploy projects instantly with zero downtime.' },
+const CAPABILITIES = [
+  { icon: Kanban, title: 'Real-time Kanban', desc: 'Drag-and-drop task boards with instant Socket.IO sync, priorities, and subtasks.' },
+  { icon: Sparkles, title: 'Gemini AI Copilot', desc: 'Context-aware sprint planning, task breakdown, and engineering Q&A.' },
+  { icon: Code2, title: 'Automated Code Review', desc: 'Catch regressions, security issues, and edge cases before merging.' },
+  { icon: FileText, title: 'Technical Documentation', desc: 'Generate and version SRS, API specs, and READMEs directly from project state.' },
+  { icon: Users, title: 'Team Whiteboards', desc: 'Built-in Excalidraw canvases and team channels per workspace.' },
+  { icon: ShieldCheck, title: 'Role-Based Access', desc: 'Granular owner, admin, developer, and viewer permissions backed by SQLite.' },
+  { icon: BarChart3, title: 'Sprint Analytics', desc: 'Burndown tracking, story-point completion rates, and workload visibility.' },
+  { icon: Zap, title: 'GitHub Import', desc: 'Pull repositories, metadata, and structure into DevPilot in seconds.' },
 ];
 
-const reviews = [
-  { name: 'Sarah J.', role: 'Lead Developer at TechFlow', content: 'DevPilot AI completely transformed how we plan sprints. The auto-documentation feature alone saves us 10 hours a week.' },
-  { name: 'Marcus T.', role: 'Startup Founder', content: 'I don\'t know how to code, but with Dev Copilot I built my MVP in 3 weeks. It managed the entire project for me.' },
-  { name: 'Elena R.', role: 'Product Manager', content: 'The AI Code Review caught a critical security flaw before we pushed to production. Absolute lifesaver.' },
+const FAQS = [
+  { q: 'What powers the AI assistant?', a: 'DevPilot AI Engine runs on FastAPI and LangChain, configured out-of-the-box for Google Gemini (gemini-2.5-flash) and compatible OpenAI-style endpoints.' },
+  { q: 'Does it require external databases?', a: 'No. All users, roles, teams, projects, tasks, sprints, documents, and chat history run in a single zero-config SQLite database.' },
+  { q: 'Can multiple team members collaborate live?', a: 'Yes. Kanban updates, team chat, notifications, and Excalidraw whiteboards synchronize in real time over Socket.IO.' },
+  { q: 'How is workspace access controlled?', a: 'Every workspace uses JWT authentication, refresh sessions, and role-based permissions for owners, project managers, developers, testers, and viewers.' },
 ];
-
-const faqs = [
-  { q: 'Do I need to know how to code to use DevPilot AI?', a: 'Not at all! Dev Copilot is designed to understand plain English and manage the technical details for you.' },
-  { q: 'Which AI models power DevPilot?', a: 'We use state-of-the-art AI models specifically tuned for software development to ensure fast, intelligent, and accurate responses.' },
-  { q: 'Can I invite my team?', a: 'Yes! You can invite developers, designers, and stakeholders to collaborate in real-time on the Kanban board.' },
-  { q: 'Is my project data secure?', a: 'Absolutely. We use role-based access control and secure encryption to ensure your code and ideas remain private.' },
-];
-
-const FadeIn = ({ children, delay = 0, ...props }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.5, delay }}
-    {...props}
-  >
-    {children}
-  </motion.div>
-);
 
 export default function LandingPage() {
-  const [scrolled, setScrolled] = useState(false);
+  const [activeTab, setActiveTab] = useState('board');
+  const [openFaq, setOpenFaq] = useState(0);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const tabData = WORKBENCH_TABS[activeTab];
 
   return (
-    <div style={{ background: '#0a0a0f', color: '#f8fafc', fontFamily: 'Inter, sans-serif', overflowX: 'hidden' }}>
-
-      {
-      <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-        padding: '0 5%',
-        height: 68,
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        background: scrolled ? 'rgba(10,10,15,0.9)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(20px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.06)' : 'none',
-        transition: 'all 0.3s',
+    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+      <header style={{
+        position: 'sticky', top: 0, zIndex: 40,
+        background: 'rgba(11, 13, 14, 0.88)', backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid var(--border-color)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(99,102,241,0.4)' }}>
-            <Rocket size={18} color="white" />
-          </div>
-          <span style={{ fontWeight: 800, fontSize: '1.1rem', background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            DevPilot AI
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Link to="/login" className="hidden-mobile" style={{ padding: '8px 20px', borderRadius: 8, color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 500 }}>
-            Sign In
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'var(--text-primary)' }}>
+            <div style={{ width: 28, height: 28, borderRadius: 6, background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Terminal size={15} color="#04120c" strokeWidth={2.5} />
+            </div>
+            <span style={{ fontWeight: 700, fontSize: '0.98rem', letterSpacing: '-0.02em' }}>DevPilot</span>
           </Link>
-          <Link to="/register" style={{
-            padding: '8px 20px', borderRadius: 8, textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600,
-            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-            color: 'white', boxShadow: '0 4px 15px rgba(99,102,241,0.3)',
-          }}>
-            Get Started
-          </Link>
+
+          <nav className="hidden-mobile" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+            <a href="#workflow" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.86rem', fontWeight: 500 }}>Workflow</a>
+            <a href="#capabilities" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.86rem', fontWeight: 500 }}>Capabilities</a>
+            <a href="#faq" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.86rem', fontWeight: 500 }}>FAQ</a>
+          </nav>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Link to="/login" className="btn btn-ghost btn-sm" style={{ textDecoration: 'none' }}>Sign in</Link>
+            <Link to="/register" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>Open workspace</Link>
+          </div>
         </div>
-      </nav>
+      </header>
 
-      {
-      <section style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '120px 5% 80px', position: 'relative', overflow: 'hidden' }}>
-        {
-        <div style={{ position: 'absolute', top: '20%', left: '10%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)', filter: 'blur(40px)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', top: '30%', right: '10%', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)', filter: 'blur(40px)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)', backgroundSize: '40px 40px', pointerEvents: 'none' }} />
-
-        <div className="flex-stack" style={{ maxWidth: 1200, width: '100%', display: 'flex', alignItems: 'center', gap: '40px', position: 'relative' }}>
-          
-          {
-          <div style={{ flex: 1, zIndex: 2 }}>
-            <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px', borderRadius: 99, background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', marginBottom: 24, fontSize: '0.8rem', fontWeight: 600, color: '#818cf8' }}>
-                <Sparkles size={12} /> Meet Dev Copilot
-              </div>
-            </motion.div>
-
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-              style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', fontWeight: 900, lineHeight: 1.1, marginBottom: 24 }}>
-              Your Project Manager is now an{' '}
-              <span style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                AI Robot.
-              </span>
-            </motion.h1>
-
-            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
-              style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)', color: '#94a3b8', maxWidth: 540, marginBottom: 40, lineHeight: 1.7 }}>
-              Don't know how to code? No problem. Describe your idea, and Dev Copilot will organize the tasks, plan the sprints, and review the code for you.
-            </motion.p>
-
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
-              style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              <Link to="/register" style={{
-                display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px',
-                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', color: 'white',
-                borderRadius: 12, textDecoration: 'none', fontWeight: 700, fontSize: '1rem',
-                boxShadow: '0 8px 30px rgba(99,102,241,0.4)', transition: 'all 0.2s',
-              }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(99,102,241,0.5)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 8px 30px rgba(99,102,241,0.4)'; }}
-              >
-                Start for Free <ArrowRight size={16} />
-              </Link>
-              <button style={{
-                display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px',
-                background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                color: '#f8fafc', borderRadius: 12, fontWeight: 600, fontSize: '1rem',
-                cursor: 'pointer', transition: 'all 0.2s', backdropFilter: 'blur(10px)',
+      <main>
+        <section style={{ maxWidth: 1200, margin: '0 auto', padding: '72px 24px 64px', borderBottom: '1px solid var(--border-color)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 48, alignItems: 'center' }}>
+            <div>
+              <h1 style={{
+                fontSize: 'clamp(2.25rem, 4.5vw, 3.6rem)',
+                fontWeight: 700,
+                lineHeight: 1.06,
+                letterSpacing: '-0.035em',
+                color: 'var(--text-primary)',
+                marginBottom: 20,
+                maxWidth: 540,
               }}>
-                <Play size={16} /> See How It Works
-              </button>
-            </motion.div>
-          </div>
-
-          {
-          <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <AnimatedRobot />
-          </div>
-
-        </div>
-      </section>
-
-      {
-      <section style={{ padding: '80px 5%', background: 'rgba(255,255,255,0.02)', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
-            <h2 style={{ fontSize: 'clamp(2rem, 3vw, 2.5rem)', fontWeight: 800, marginBottom: 16 }}>So simple, anyone can use it.</h2>
-            <p style={{ color: '#94a3b8', fontSize: '1.1rem', maxWidth: 600, margin: '0 auto' }}>
-              Building software used to require teams of managers. Now, you just need Dev Copilot.
-            </p>
-          </FadeIn>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 30 }}>
-            {laymanSteps.map((step, i) => (
-              <FadeIn key={step.title} delay={i * 0.2}>
-                <div style={{
-                  padding: '32px', borderRadius: 24,
-                  background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.05)',
-                  height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-                  transition: 'transform 0.3s',
-                }}
-                  onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-5px)'}
-                  onMouseLeave={e => e.currentTarget.style.transform = 'none'}
-                >
-                  <div style={{ width: 64, height: 64, borderRadius: 16, background: `${step.color}1a`, border: `1px solid ${step.color}33`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
-                    <step.icon size={32} style={{ color: step.color }} />
-                  </div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: 12 }}>{step.title}</h3>
-                  <p style={{ color: '#94a3b8', lineHeight: 1.6 }}>{step.desc}</p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {
-      <section style={{ padding: '100px 5%', maxWidth: 1200, margin: '0 auto' }}>
-        <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#6366f1', letterSpacing: '0.1em', marginBottom: 12, textTransform: 'uppercase' }}>For Technical Teams</div>
-          <h2 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', fontWeight: 800, marginBottom: 16 }}>
-            Powerful under the hood.
-          </h2>
-        </FadeIn>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 20 }}>
-          {features.map((feat, i) => (
-            <FadeIn key={feat.title} delay={i * 0.1}>
-              <div style={{
-                padding: '24px', borderRadius: 16,
-                background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)',
-                transition: 'all 0.3s'
+                Ship software, not status updates.
+              </h1>
+              <p style={{
+                fontSize: '1.05rem',
+                color: 'var(--text-secondary)',
+                lineHeight: 1.6,
+                maxWidth: 480,
+                marginBottom: 28,
               }}>
-                <div style={{ width: 44, height: 44, borderRadius: 12, background: `${feat.color}1a`, border: `1px solid ${feat.color}33`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-                  <feat.icon size={22} style={{ color: feat.color }} />
-                </div>
-                <h3 style={{ fontWeight: 700, marginBottom: 8, fontSize: '1rem' }}>{feat.title}</h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.875rem', lineHeight: 1.6 }}>{feat.desc}</p>
+                An engineering workbench combining Kanban execution, sprint planning, shared whiteboards, and Gemini-assisted code review in one fast workspace.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                <Link to="/register" className="btn btn-primary" style={{ textDecoration: 'none', padding: '11px 22px' }}>
+                  Create workspace
+                </Link>
+                <Link to="/login" className="btn btn-secondary" style={{ textDecoration: 'none', padding: '11px 22px' }}>
+                  Sign in
+                </Link>
               </div>
-            </FadeIn>
-          ))}
-        </div>
-      </section>
+              <div className="mono" style={{ marginTop: 28, fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', flexWrap: 'wrap', gap: 20 }}>
+                <span>SQLite-native persistence</span>
+                <span>Socket.IO real-time sync</span>
+                <span>Gemini 2.5 Flash</span>
+              </div>
+            </div>
 
-      {
-      <section style={{ padding: '80px 5%', background: 'rgba(255,255,255,0.015)', borderTop: '1px solid rgba(255,255,255,0.05)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
-            <h2 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.5rem)', fontWeight: 800, marginBottom: 16 }}>Loved by teams worldwide</h2>
-            <p style={{ color: '#94a3b8', fontSize: '1.05rem' }}>Don't just take our word for it.</p>
-          </FadeIn>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 30 }}>
-            {reviews.map((rev, i) => (
-              <FadeIn key={i} delay={i * 0.1}>
-                <div style={{ padding: '32px', borderRadius: 20, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', gap: 4, marginBottom: 16 }}>
-                    {[1,2,3,4,5].map(star => <Star key={star} size={16} fill="#fbbf24" color="#fbbf24" />)}
-                  </div>
-                  <p style={{ color: '#e2e8f0', fontSize: '1rem', lineHeight: 1.7, fontStyle: 'italic', flex: 1 }}>"{rev.content}"</p>
-                  <div style={{ marginTop: 24, borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 16 }}>
-                    <div style={{ fontWeight: 700, color: '#f8fafc' }}>{rev.name}</div>
-                    <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{rev.role}</div>
-                  </div>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {
-      <section style={{ padding: '100px 5%', maxWidth: 800, margin: '0 auto' }}>
-        <FadeIn style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.5rem)', fontWeight: 800 }}>Frequently Asked Questions</h2>
-        </FadeIn>
-        
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {faqs.map((faq, i) => (
-            <FadeIn key={i} delay={i * 0.05}>
-              <details style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 12, padding: '20px 24px', cursor: 'pointer' }}>
-                <summary style={{ fontWeight: 600, fontSize: '1.05rem', color: '#f8fafc', listStyle: 'none', display: 'flex', justifyContent: 'space-between', outline: 'none' }}>
-                  {faq.q}
-                  <span style={{ color: '#6366f1', fontWeight: 800 }}>+</span>
-                </summary>
-                <p style={{ marginTop: 16, color: '#94a3b8', lineHeight: 1.6, fontSize: '0.95rem' }}>
-                  {faq.a}
-                </p>
-              </details>
-            </FadeIn>
-          ))}
-        </div>
-      </section>
-
-      {
-      <section style={{ padding: '80px 5%', textAlign: 'center' }}>
-        <FadeIn>
-          <div style={{ maxWidth: 800, margin: '0 auto', padding: '60px 5%', borderRadius: 24, background: 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08))', border: '1px solid rgba(99,102,241,0.25)', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: -60, right: -60, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%)', filter: 'blur(30px)' }} />
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: 16 }}>Ready to ship faster?</h2>
-            <p style={{ color: '#94a3b8', marginBottom: 32, fontSize: '1.05rem' }}>Join the future of software development with Dev Copilot.</p>
-            <Link to="/register" style={{
-              display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 36px',
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', color: 'white',
-              borderRadius: 12, textDecoration: 'none', fontWeight: 700, fontSize: '1rem',
-              boxShadow: '0 8px 30px rgba(99,102,241,0.4)',
+            <div style={{
+              background: 'var(--bg-secondary)',
+              border: '1px solid var(--border-color-light)',
+              borderRadius: 12,
+              overflow: 'hidden',
+              boxShadow: 'var(--shadow-lg)',
             }}>
-              Start Building Now <ArrowRight size={16} />
-            </Link>
-          </div>
-        </FadeIn>
-      </section>
+              <div style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: '10px 14px',
+                background: 'var(--bg-tertiary)',
+                borderBottom: '1px solid var(--border-color)',
+              }}>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {Object.entries(WORKBENCH_TABS).map(([key, tab]) => (
+                    <button
+                      key={key}
+                      onClick={() => setActiveTab(key)}
+                      style={{
+                        padding: '5px 11px',
+                        borderRadius: 6,
+                        border: 'none',
+                        cursor: 'pointer',
+                        fontSize: '0.78rem',
+                        fontWeight: 500,
+                        background: activeTab === key ? 'var(--bg-secondary)' : 'transparent',
+                        color: activeTab === key ? 'var(--color-primary-light)' : 'var(--text-muted)',
+                        boxShadow: activeTab === key ? 'inset 0 0 0 1px var(--border-color-light)' : 'none',
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>devpilot.local</span>
+              </div>
 
-      {
-      <footer style={{ padding: '40px', borderTop: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center', marginBottom: 16 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 8, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Rocket size={14} color="white" />
+              <div style={{ padding: 20, minHeight: 260 }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 14 }}>
+                  {tabData.title}
+                </div>
+
+                {activeTab === 'board' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {tabData.items.map((item) => (
+                      <div key={item.id} style={{
+                        padding: '12px 14px',
+                        background: 'var(--bg-primary)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: 8,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                      }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 3 }}>
+                            {item.id} · {item.tag}
+                          </div>
+                          <div style={{ fontSize: '0.86rem', fontWeight: 500, color: 'var(--text-primary)' }}>
+                            {item.title}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', padding: '2px 7px', border: '1px solid var(--border-color)', borderRadius: 4 }}>
+                            {item.points}pt
+                          </span>
+                          <span style={{
+                            fontSize: '0.72rem', fontWeight: 500, padding: '2px 8px', borderRadius: 4,
+                            background: item.status === 'Done' ? 'rgba(16,185,129,0.14)' : 'var(--bg-tertiary)',
+                            color: item.status === 'Done' ? 'var(--color-primary-light)' : 'var(--text-secondary)',
+                          }}>
+                            {item.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeTab === 'sprint' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>{tabData.summary}</p>
+                    {tabData.bars.map((bar) => (
+                      <div key={bar.label}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 6 }}>
+                          <span style={{ color: 'var(--text-secondary)' }}>{bar.label}</span>
+                          <span className="mono" style={{ color: 'var(--color-primary-light)' }}>{bar.pct}%</span>
+                        </div>
+                        <div style={{ height: 6, background: 'var(--bg-tertiary)', borderRadius: 3, overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${bar.pct}%`, background: 'var(--color-primary)' }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeTab === 'review' && (
+                  <div className="mono" style={{
+                    background: 'var(--bg-primary)', border: '1px solid var(--border-color)',
+                    borderRadius: 8, padding: 14, fontSize: '0.78rem', lineHeight: 1.7,
+                    display: 'flex', flexDirection: 'column', gap: 6,
+                  }}>
+                    {tabData.code.map((line, i) => (
+                      <div key={i} style={{ color: line.type === 'ok' ? 'var(--color-primary-light)' : 'var(--text-secondary)' }}>
+                        {line.text}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-          <span style={{ fontWeight: 800, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>DevPilot AI</span>
+        </section>
+
+        <section id="workflow" style={{ maxWidth: 1200, margin: '0 auto', padding: '64px 24px', borderBottom: '1px solid var(--border-color)' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.025em', marginBottom: 32 }}>
+            From brief to shipped build
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 28 }}>
+            {WORKFLOW_STEPS.map((step) => (
+              <div key={step.num} style={{ borderTop: '1px solid var(--border-color-light)', paddingTop: 18 }}>
+                <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--color-primary-light)', marginBottom: 10 }}>
+                  {step.num}
+                </div>
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 600, marginBottom: 8 }}>{step.title}</h3>
+                <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="capabilities" style={{ maxWidth: 1200, margin: '0 auto', padding: '64px 24px', borderBottom: '1px solid var(--border-color)' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.025em', marginBottom: 32 }}>
+            Built for daily engineering work
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 1, background: 'var(--border-color)', border: '1px solid var(--border-color)', borderRadius: 10, overflow: 'hidden' }}>
+            {CAPABILITIES.map((cap) => (
+              <div key={cap.title} style={{ background: 'var(--bg-primary)', padding: '22px 24px', display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                <cap.icon size={18} style={{ color: 'var(--color-primary-light)', marginTop: 2, flexShrink: 0 }} />
+                <div>
+                  <h3 style={{ fontSize: '0.94rem', fontWeight: 600, marginBottom: 4 }}>{cap.title}</h3>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{cap.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="faq" style={{ maxWidth: 820, margin: '0 auto', padding: '64px 24px' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.025em', marginBottom: 24 }}>
+            Questions
+          </h2>
+          <div style={{ borderTop: '1px solid var(--border-color)' }}>
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    style={{
+                      width: '100%', padding: '18px 0', background: 'none', border: 'none',
+                      color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 500,
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      cursor: 'pointer', textAlign: 'left', gap: 16,
+                    }}
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown size={16} style={{ color: 'var(--text-muted)', transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s', flexShrink: 0 }} />
+                  </button>
+                  {isOpen && (
+                    <p style={{ paddingBottom: 18, fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+
+      <footer style={{ borderTop: '1px solid var(--border-color)', padding: '28px 24px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+            <Check size={14} style={{ color: 'var(--color-primary-light)' }} />
+            <span>DevPilot AI Workbench</span>
+          </div>
+          <div style={{ display: 'flex', gap: 16, fontSize: '0.84rem' }}>
+            <Link to="/login" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Sign in</Link>
+            <Link to="/register" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Create workspace</Link>
+          </div>
         </div>
-        <p style={{ color: '#475569', fontSize: '0.85rem' }}>© 2025 DevPilot AI. Built with ❤️ by Dev Copilot.</p>
       </footer>
     </div>
   );

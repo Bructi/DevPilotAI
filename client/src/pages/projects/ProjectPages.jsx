@@ -1,9 +1,9 @@
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Bot, Sparkles, Send, Loader2, FileText, Plus, Users, UserPlus,
-  Code2, Zap, ScrollText, RefreshCw, Copy, Check, ChevronDown,
-  AlertTriangle, BarChart3, TrendingUp, Target, Clock, Activity, Trash2, CalendarDays, GitBranch
+  Code2, Zap, ScrollText, Copy, Check, 
+  BarChart3, TrendingUp, Target, Activity, Trash2, CalendarDays, GitBranch
 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import {
@@ -92,8 +92,6 @@ export function AIAssistantPage() {
   });
   const [sprintResult, setSprintResult] = useState('');
   const [sprintLoading, setSprintLoading] = useState(false);
-  const [reviewResult, setReviewResult] = useState('');
-  const [reviewLoading, setReviewLoading] = useState(false);
 
   
   const [projectPlanForm, setProjectPlanForm] = useState({ project_name: '', project_description: '', team_size: 1, deadline_weeks: 4, tech_stack: '' });
@@ -110,16 +108,18 @@ export function AIAssistantPage() {
       userAPI.getGithubRepos().then(res => setGithubRepos(res.data.repos)).catch(() => {});
     }
     if (activeTab === 'project_planner' && currentProject && !projectPlanForm.project_name) {
-      setProjectPlanForm(prev => ({ ...prev, project_name: currentProject.name, project_description: currentProject.description }));
+      queueMicrotask(() => {
+        setProjectPlanForm(prev => ({ ...prev, project_name: currentProject.name, project_description: currentProject.description }));
+      });
     }
-  }, [activeTab, currentProject]);
+  }, [activeTab, currentProject, projectPlanForm.project_name]);
 
   const runProjectPlanning = async () => {
     setProjectPlanLoading(true);
     try {
       const res = await aiAPI.planProject(projectPlanForm);
       setProjectPlanResult(res.data.plan);
-    } catch (error) {
+    } catch {
       toast.error('Project planning failed');
     } finally {
       setProjectPlanLoading(false);
@@ -132,7 +132,7 @@ export function AIAssistantPage() {
     try {
       const res = await aiAPI.analyzeGithub({ repoFullName: selectedRepo, projectId });
       setGithubAnalysis(res.data.analysis);
-    } catch (error) {
+    } catch {
       toast.error('GitHub analysis failed');
     } finally {
       setGithubLoading(false);
@@ -145,7 +145,7 @@ export function AIAssistantPage() {
       const res = await aiAPI.smartPlanSprint({ projectId, teamSize: sprintForm.team_size, durationWeeks: sprintForm.sprint_duration_weeks });
       setSprintResult(res.data.plan);
       toast.success('Generated Smart Sprint Plan from Backlog!');
-    } catch (error) {
+    } catch {
       toast.error('Smart sprint planning failed');
     } finally {
       setSprintLoading(false);
@@ -171,12 +171,14 @@ export function AIAssistantPage() {
 
   useEffect(() => {
     if (currentProject) {
-      setSprintForm(prev => ({ ...prev, project_name: currentProject.name || '' }));
-      setDocForm(prev => ({ 
-        ...prev, 
-        project_name: currentProject.name || '', 
-        project_description: currentProject.description || '' 
-      }));
+      queueMicrotask(() => {
+        setSprintForm(prev => ({ ...prev, project_name: currentProject.name || '' }));
+        setDocForm(prev => ({ 
+          ...prev, 
+          project_name: currentProject.name || '', 
+          project_description: currentProject.description || '' 
+        }));
+      });
     }
   }, [currentProject]);
 
@@ -227,7 +229,7 @@ export function AIAssistantPage() {
     } finally {
       setLoading(false);
     }
-  }, [input, loading, messages, currentProject]);
+  }, [input, loading, messages, currentProject, conversationId, projectId]);
 
   
   const runSprintPlanning = async () => {
@@ -330,7 +332,6 @@ export function AIAssistantPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 130px)', gap: 0 }}>
-      {
       <div style={{ paddingBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -345,7 +346,6 @@ export function AIAssistantPage() {
         </div>
       </div>
 
-      {
       <div style={{ display: 'flex', gap: 4, marginBottom: 16, background: 'var(--bg-glass)', padding: 4, borderRadius: 12, width: 'fit-content', border: '1px solid var(--border-color)' }}>
         {tabs.map(tab => (
           <button key={tab.id} onClick={() => setActiveTab(tab.id)}
@@ -362,11 +362,9 @@ export function AIAssistantPage() {
         ))}
       </div>
 
-      {
       {activeTab === 'chat' && (
         <div className="flex-stack" style={{ flex: 1, display: 'flex', gap: 20, minHeight: 0 }}>
           
-          {
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, overflow: 'hidden', minHeight: 0 }}>
             <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
             {messages.map((msg, i) => (
@@ -411,7 +409,6 @@ export function AIAssistantPage() {
             <div ref={messagesEndRef} />
           </div>
 
-          {
           <div style={{ padding: '16px', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
               {suggestions.map(s => (
@@ -444,7 +441,6 @@ export function AIAssistantPage() {
           </div>
         </div>
 
-        {
         <div className="hidden-mobile" style={{ width: 280, display: 'flex', flexDirection: 'column', gap: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 20, overflowY: 'auto' }}>
           <button onClick={startNewChat} style={{ ...btnPrimary, width: '100%', justifyContent: 'center' }}>
             <Plus size={16} /> New Chat
@@ -470,7 +466,6 @@ export function AIAssistantPage() {
       </div>
       )}
 
-      {
       {activeTab === 'sprint' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: sprintResult ? '1fr 1.5fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -524,7 +519,6 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {
       {activeTab === 'docs' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: docResult ? '380px 1fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -571,7 +565,6 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {
       {activeTab === 'review' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: codeResult ? '1fr 1.2fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -620,7 +613,6 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {
       {activeTab === 'project_planner' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: projectPlanResult ? '1fr 1.5fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -668,7 +660,6 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {
       {activeTab === 'github' && (
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: githubAnalysis ? '1fr 1.5fr' : '1fr', gap: 20, minHeight: 0, overflowY: 'auto' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -709,7 +700,6 @@ export function AIAssistantPage() {
         </div>
       )}
 
-      {
       <style>{`
         @keyframes aiPulse { 0%, 80%, 100% { transform: scale(0); opacity: 0.3; } 40% { transform: scale(1); opacity: 1; } }
         .md-content { color: #cbd5e1; font-size: 0.95rem; line-height: 1.75; }
@@ -742,7 +732,7 @@ export function AnalyticsPage() {
   const [overview, setOverview] = useState({ totalProjects: 0, activeTasks: 0, completedProjects: 0 });
   const { projectId } = useParams();
 
-  const [burndownData, setBurndownData] = useState(Array.from({ length: 14 }, (_, i) => ({
+  const [burndownData, setBurndownData] = useState(() => Array.from({ length: 14 }, (_, i) => ({
     day: `D${i + 1}`, remaining: Math.max(0, 80 - i * 7 + Math.random() * 8), ideal: Math.max(0, 80 - i * (80 / 14))
   })));
   const [taskData, setTaskData] = useState([]);
@@ -895,16 +885,16 @@ export function TeamPage() {
   const [teams, setTeams] = useState([]);
   const [selectedTeam, setSelectedTeam] = useState('');
   
-  const fetchMembers = async () => {
+  const fetchMembers = useCallback(async () => {
     try {
       const res = await projectAPI.getMembers(projectId);
       setMembers(res.data.members || []);
-    } catch(err) {
+    } catch {
       toast.error('Failed to load team members');
     }
-  };
+  }, [projectId]);
 
-  const fetchTeams = async () => {
+  const fetchTeams = useCallback(async () => {
     try {
       const res = await teamAPI.getAll();
       setTeams(res.data.teams || []);
@@ -914,12 +904,14 @@ export function TeamPage() {
     } catch(err) {
       console.error(err);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchMembers();
-    fetchTeams();
-  }, [projectId]);
+    queueMicrotask(() => {
+      fetchMembers();
+      fetchTeams();
+    });
+  }, [fetchMembers, fetchTeams]);
 
   const handleInvite = async () => {
     if (!email) {
@@ -953,15 +945,15 @@ export function TeamPage() {
       for (const tm of teamMembers) {
         try {
           await projectAPI.addMember(projectId, { user_id: tm.id, role: importRole });
-        } catch(e) {
-          
+        } catch {
+          // ignore duplicate/existing member errors during bulk import
         }
       }
       
       toast.success(`Imported team members as ${importRole.replace('_', ' ')}!`);
       setShowImport(false);
       fetchMembers();
-    } catch(err) {
+    } catch {
       toast.error('Failed to import team');
     }
   };
@@ -1138,8 +1130,8 @@ export function DocumentsPage() {
     try {
       const res = await aiAPI.getDocuments(projectId);
       setSavedDocs(res.data.documents || []);
-    } catch (err) {
-      
+    } catch {
+      // ignore document fetch errors on initial load
     }
   }, [projectId]);
 
@@ -1153,7 +1145,7 @@ export function DocumentsPage() {
       await aiAPI.deleteDocument(id);
       toast.success('Document deleted');
       fetchDocuments();
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete document');
     }
   };

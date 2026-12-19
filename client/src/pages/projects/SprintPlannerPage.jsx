@@ -1,21 +1,19 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Plus, Calendar, Target, CheckCircle2, PlayCircle, XCircle, Sparkles, Loader2, X, ExternalLink, RefreshCw } from 'lucide-react';
+import { Zap, Plus, Calendar, CheckCircle2, PlayCircle, Sparkles, Loader2, X, RefreshCw } from 'lucide-react';
 import { sprintAPI, aiAPI } from '../../services/api';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
-import { useProjectStore } from '../../store';
 
 const statusColors = { planned: '#6366f1', active: '#10b981', completed: '#94a3b8', cancelled: '#ef4444' };
 
 export default function SprintPlannerPage() {
   const { projectId } = useParams();
   const navigate = useNavigate();
-  const { currentProject } = useProjectStore();
   const [showCreate, setShowCreate] = useState(false);
   const queryClient = useQueryClient();
 
@@ -45,7 +43,6 @@ export default function SprintPlannerPage() {
         </div>
       </div>
 
-      {
       <div style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08))', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 16, padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Sparkles size={22} color="white" />
@@ -188,7 +185,7 @@ function SprintCard({ sprint, projectId }) {
 }
 
 
-function SprintRetrospectiveModal({ sprint, projectId, onClose }) {
+function SprintRetrospectiveModal({ sprint, onClose }) {
   const [retroData, setRetroData] = useState(null);
 
   const retroMutation = useMutation({

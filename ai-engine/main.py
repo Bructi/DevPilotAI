@@ -18,7 +18,7 @@ import uvicorn
 
 app = FastAPI(
     title="DevPilot AI Engine",
-    description="AI-powered project management assistant using Ollama",
+    description="AI-powered project management assistant using Google Gemini",
     version="1.0.0"
 )
 
@@ -33,9 +33,16 @@ app.add_middleware(
 )
 
 
-AI_API_KEY = os.getenv("AI_API_KEY", "ollama")
-MODEL = os.getenv("AI_MODEL", "llama3:8b")
-BASE_URL = os.getenv("AI_BASE_URL", "http://localhost:11434/v1")
+GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+AI_API_KEY = os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY") or ""
+MODEL = os.getenv("AI_MODEL", "gemini-2.5-flash")
+RAW_BASE_URL = os.getenv("AI_BASE_URL", "gemini").strip()
+BASE_URL = (
+    GEMINI_OPENAI_BASE_URL
+    if RAW_BASE_URL.lower() in ("", "gemini", "google")
+    else RAW_BASE_URL
+)
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", "4096"))
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.7"))
 
@@ -45,10 +52,6 @@ llm = ChatOpenAI(
     max_tokens=MAX_TOKENS,
     temperature=TEMPERATURE,
     base_url=BASE_URL,
-    default_headers={
-        "Bypass-Tunnel-Reminder": "true",
-        "ngrok-skip-browser-warning": "true"
-    }
 )
 
 

@@ -2,8 +2,7 @@ const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const crypto = require('crypto');
 const User = require('../models/sqlite/User.model');
-const { Session, PasswordReset } = require('../models/sqlite/index');
-const { ActivityLog } = require('../models/mongo/index');
+const { Session, PasswordReset, ActivityLog } = require('../models/sqlite/index');
 const { sendEmail } = require('../utils/email.service');
 
 
@@ -63,7 +62,8 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
+    const { password } = req.body;
 
     const user = await User.findOne({ where: { email, is_active: true } });
     if (!user) return res.status(401).json({ error: 'Invalid credentials' });

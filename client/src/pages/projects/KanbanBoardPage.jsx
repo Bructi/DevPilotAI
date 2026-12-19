@@ -11,11 +11,10 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
-  Plus, X, Loader2, GripVertical, Calendar, User, Flag,
-  MessageSquare, Paperclip, CheckSquare, Clock, AlertTriangle, Sparkles, ArrowLeft, Trash2, CheckCircle2, Search, Zap, Wand2, BrainCircuit
+  Plus, X, Loader2, GripVertical, Calendar, 
+  MessageSquare, CheckSquare, Sparkles, ArrowLeft, Trash2, CheckCircle2, Search, Zap, Wand2, BrainCircuit
 } from 'lucide-react';
 import { taskAPI, aiAPI } from '../../services/api';
-import { useAuthStore } from '../../store';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { getSocket, joinProject } from '../../services/socket';
@@ -38,9 +37,7 @@ const PRIORITY_CONFIG = {
 
 export default function KanbanBoardPage() {
   const { projectId } = useParams();
-  const { user } = useAuthStore();
   const queryClient = useQueryClient();
-  const [board, setBoard] = useState({});
   const [activeTask, setActiveTask] = useState(null);
   const [showAddTask, setShowAddTask] = useState(null);
   const [showAiSuggest, setShowAiSuggest] = useState(false);
@@ -76,12 +73,9 @@ export default function KanbanBoardPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['kanban-board', projectId],
     queryFn: () => taskAPI.getBoard(projectId).then(r => r.data.board),
-    onSuccess: (data) => setBoard(data),
   });
 
-  useEffect(() => {
-    if (data) setBoard(data);
-  }, [data]);
+  const board = data || { backlog: [], todo: [], in_progress: [], in_review: [], completed: [] };
 
   
   useEffect(() => {
@@ -89,7 +83,7 @@ export default function KanbanBoardPage() {
     const socket = getSocket();
     if (!socket) return;
 
-    socket.on('task:created', ({ task }) => {
+    socket.on('task:created', () => {
       queryClient.invalidateQueries(['kanban-board', projectId]);
     });
     socket.on('task:moved', () => {
@@ -104,7 +98,7 @@ export default function KanbanBoardPage() {
       socket.off('task:moved');
       socket.off('task:updated');
     };
-  }, [projectId]);
+  }, [projectId, queryClient]);
 
   const moveMutation = useMutation({
     mutationFn: ({ taskId, data }) => taskAPI.move(projectId, taskId, data),
@@ -143,26 +137,27 @@ export default function KanbanBoardPage() {
     const newBoard = { ...board };
 
     if (sourceCol === destCol) {
-      
       const tasks = [...newBoard[sourceCol]];
       const oldIdx = tasks.findIndex(t => t._id === active.id);
       const newIdx = tasks.findIndex(t => t._id === over.id);
+      if (oldIdx === -1 || newIdx === -1 || oldIdx === newIdx) return;
       newBoard[sourceCol] = arrayMove(tasks, oldIdx, newIdx);
+      moveMutation.mutate({ taskId: active.id, data: { newStatus: destCol, newOrder: newIdx, sourceStatus: sourceCol } });
     } else {
-      
       const sourceTasks = [...newBoard[sourceCol]];
       const destTasks = [...newBoard[destCol]];
       const taskIdx = sourceTasks.findIndex(t => t._id === active.id);
-      const [task] = sourceTasks.splice(taskIdx, 1);
-      task.status = destCol;
-      destTasks.push(task);
+      if (taskIdx === -1) return;
+      const [removed] = sourceTasks.splice(taskIdx, 1);
+      const updatedTask = { ...removed, status: destCol };
+      destTasks.push(updatedTask);
       newBoard[sourceCol] = sourceTasks;
       newBoard[destCol] = destTasks;
 
       moveMutation.mutate({ taskId: active.id, data: { newStatus: destCol, newOrder: destTasks.length - 1, sourceStatus: sourceCol } });
     }
 
-    setBoard(newBoard);
+    queryClient.setQueryData(['kanban-board', projectId], newBoard);
   };
 
   const completeMutation = useMutation({
@@ -196,7 +191,6 @@ export default function KanbanBoardPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, height: '100%' }}>
-      {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <Link to={`/projects/${projectId}`} style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#818cf8', fontSize: '0.85rem', textDecoration: 'none', width: 'fit-content', fontWeight: 500 }}>
           <ArrowLeft size={14} /> Back to Project Details
@@ -221,7 +215,6 @@ export default function KanbanBoardPage() {
           </div>
         </div>
 
-        {
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', background: 'rgba(255,255,255,0.02)', padding: '10px 16px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.05)' }}>
           <div style={{ position: 'relative', flex: 1, maxWidth: 300 }}>
             <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -245,7 +238,6 @@ export default function KanbanBoardPage() {
         </div>
       </div>
 
-      {
       <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div style={{ display: 'flex', flex: 1, gap: 14, overflowX: 'auto', paddingBottom: 16, paddingRight: 24, minHeight: 400 }}>
           {COLUMNS.map(col => {
@@ -277,7 +269,6 @@ export default function KanbanBoardPage() {
         </DragOverlay>
       </DndContext>
 
-      {
       <AnimatePresence>
         {showAddTask && (
           <AddTaskPanel
@@ -289,7 +280,6 @@ export default function KanbanBoardPage() {
         )}
       </AnimatePresence>
 
-      {
       <AnimatePresence>
         {showAiSuggest && (
           <AiSuggestTasksModal
@@ -301,7 +291,6 @@ export default function KanbanBoardPage() {
         )}
       </AnimatePresence>
 
-      {
       <AnimatePresence>
         {showAiKanban && (
           <AiKanbanModal
@@ -315,7 +304,6 @@ export default function KanbanBoardPage() {
         )}
       </AnimatePresence>
 
-      {
       <AnimatePresence>
         {selectedTask && (
           <TaskDetailModal
@@ -344,7 +332,6 @@ function KanbanColumn({ column, tasks, onAddTask, onTaskClick, onComplete, onDel
       border: `1px solid ${isOver ? column.color + '30' : 'rgba(255,255,255,0.07)'}`,
       borderRadius: 16, overflow: 'hidden', transition: 'all 0.2s',
     }}>
-      {
       <div style={{ padding: '14px 16px', borderBottom: `1px solid ${column.color}20`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: column.color }} />
@@ -358,7 +345,6 @@ function KanbanColumn({ column, tasks, onAddTask, onTaskClick, onComplete, onDel
         </button>
       </div>
 
-      {
       <SortableContext items={tasks.map(t => t._id)} strategy={verticalListSortingStrategy}>
         <div style={{ flex: 1, padding: '10px 10px', display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', minHeight: 100 }}>
           {tasks.map(task => (
@@ -389,7 +375,7 @@ function InlineTaskInput({ columnId, projectId }) {
       await taskAPI.create(projectId, { ...taskData, status: columnId });
       queryClient.invalidateQueries(['kanban-board', projectId]);
       setTitle('');
-    } catch (error) {
+    } catch {
       toast.error('Failed to create task');
     } finally {
       setLoading(false);
@@ -403,7 +389,7 @@ function InlineTaskInput({ columnId, projectId }) {
       const res = await aiAPI.enhanceTask({ title });
       await handleCreate(res.data);
       toast.success('Task enhanced and created!');
-    } catch (error) {
+    } catch {
       toast.error('AI enhance failed');
       setLoading(false);
     }
@@ -457,7 +443,6 @@ function TaskCard({ task, onClick, isDragging, dragListeners, dragAttributes, on
       onMouseEnter={e => { if (!isDragging) { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; } }}
       onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; }}
     >
-      {
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <div {...dragListeners} {...dragAttributes} style={{ color: 'var(--text-muted)', cursor: 'grab', marginTop: 2, flexShrink: 0 }}>
           <GripVertical size={12} />
@@ -465,7 +450,6 @@ function TaskCard({ task, onClick, isDragging, dragListeners, dragAttributes, on
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.4, marginBottom: task.tags?.length ? 8 : 0 }}>{task.title}</p>
 
-          {
           {task.tags?.length > 0 && (
             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
               {task.tags.slice(0, 2).map(tag => (
@@ -474,7 +458,6 @@ function TaskCard({ task, onClick, isDragging, dragListeners, dragAttributes, on
             </div>
           )}
 
-          {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: '0.65rem', fontWeight: 600, color: pConfig.color }}>{pConfig.icon}</span>
@@ -575,7 +558,6 @@ function AddTaskPanel({ columnId, onClose, onSubmit, loading }) {
 
 function TaskDetailModal({ task, projectId, board, onClose }) {
   const pConfig = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.medium;
-  const { user } = useAuthStore();
   const queryClient = useQueryClient();
   const [comment, setComment] = useState('');
   const [newSubtask, setNewSubtask] = useState('');
@@ -634,7 +616,6 @@ function TaskDetailModal({ task, projectId, board, onClose }) {
       <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 20, width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto', padding: '32px' }}
       >
-        {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -659,7 +640,6 @@ function TaskDetailModal({ task, projectId, board, onClose }) {
           </div>
         </div>
 
-        {
         {task.description && (
           <div style={{ marginBottom: 20 }}>
             <label className="label">Description</label>
@@ -667,7 +647,6 @@ function TaskDetailModal({ task, projectId, board, onClose }) {
           </div>
         )}
 
-        {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
           {[
             { label: 'Status', value: task.status?.replace('_', ' '), color: '#6366f1' },
@@ -682,7 +661,6 @@ function TaskDetailModal({ task, projectId, board, onClose }) {
           ))}
         </div>
 
-        {
         {task.checklist?.length > 0 && (
           <div style={{ marginBottom: 20 }}>
             <label className="label">Checklist ({task.checklist.filter(c => c.is_done).length}/{task.checklist.length})</label>
@@ -697,7 +675,6 @@ function TaskDetailModal({ task, projectId, board, onClose }) {
           </div>
         )}
 
-        {
         <div style={{ marginBottom: 20 }}>
           <label className="label">Subtasks ({subtasks.length})</label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
@@ -718,7 +695,6 @@ function TaskDetailModal({ task, projectId, board, onClose }) {
           </div>
         </div>
 
-        {
         <div>
           <label className="label">Comments ({task.comments?.length || 0})</label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
@@ -883,7 +859,7 @@ function AiKanbanModal({ projectId, onClose, onSuccess }) {
       const res = await aiAPI.generateKanban({ prompt, projectId });
       toast.success(`✨ ${res.data.tasks_created} tasks added to your board!`);
       onSuccess();
-    } catch (err) {
+    } catch {
       toast.error('Failed to add tasks');
     } finally {
       setCommitting(false);
@@ -911,7 +887,6 @@ function AiKanbanModal({ projectId, onClose, onSuccess }) {
           transition: 'max-width 0.35s cubic-bezier(0.4,0,0.2,1)',
         }}
       >
-        {
         <div style={{
           padding: '24px 28px 20px',
           borderBottom: '1px solid rgba(168,85,247,0.15)',
@@ -954,11 +929,9 @@ function AiKanbanModal({ projectId, onClose, onSuccess }) {
           )}
         </div>
 
-        {
         <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
           {step === 'input' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Quick examples</label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1074,7 +1047,6 @@ function AiKanbanModal({ projectId, onClose, onSuccess }) {
           )}
         </div>
 
-        {
         <div style={{
           padding: '16px 28px',
           borderTop: '1px solid rgba(255,255,255,0.06)',

@@ -1,0 +1,12 @@
+{
+  "watch": ["server.js", "src/"],
+  "ext": "js,json",
+  "ignore": [
+    "node_modules/",
+    "devpilot_ai.sqlite*",
+    "uploads/",
+    "mongo_data.json",
+    "scripts/"
+  ],
+  "delay": "500"
+}

@@ -9,7 +9,7 @@ const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 
-const { connectMongoDB, connectSQL } = require('./src/config/db');
+const { connectSQL, sequelize } = require('./src/config/db');
 const { initSocketHandlers } = require('./src/sockets/socketHandlers');
 
 
@@ -108,7 +108,6 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
-  await connectMongoDB();
   await connectSQL();
 
   server.listen(PORT, () => {
@@ -119,3 +118,20 @@ const startServer = async () => {
 };
 
 startServer();
+
+const shutdown = (signal) => {
+  console.log(`\n🛑 Received ${signal}, shutting down gracefully...`);
+  server.close(async () => {
+    try {
+      await sequelize.close();
+      console.log('✅ SQLite connection closed');
+    } catch (err) {
+      console.error('Error closing SQLite:', err);
+    }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 5000).unref();
+};
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));

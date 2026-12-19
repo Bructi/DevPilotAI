@@ -1,4 +1,4 @@
-const { ChatMessage, Notification } = require('../models/mongo/index');
+const { ChatMessage, Notification } = require('../models/sqlite/index');
 
 const connectedUsers = new Map(); 
 

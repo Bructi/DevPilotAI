@@ -1,6 +1,4 @@
-import React from 'react';
-import { NavLink, useLocation, useParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, FolderKanban, Kanban, Zap, Users, BarChart3,
   Bot, FileText, Bell, Settings, User, ChevronLeft, ChevronRight,
@@ -35,11 +33,10 @@ const navBottom = [
 ];
 
 export default function Sidebar() {
-  const { sidebarCollapsed, toggleSidebar, sidebarOpen, setSidebarOpen } = useUIStore();
+  const { sidebarCollapsed, toggleSidebar, sidebarOpen } = useUIStore();
   const { logout, user } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
-  const params = useParams();
 
   
   const projectId = location.pathname.match(/\/projects\/([^/]+)/)?.[1];
@@ -47,32 +44,16 @@ export default function Sidebar() {
   const handleLogout = async () => {
     try {
       await authAPI.logout();
-    } catch {}
+    } catch {
+      // ignore logout API errors
+    }
     logout();
     navigate('/login');
     toast.success('Logged out successfully');
   };
 
-  const sidebarStyle = {
-    position: 'fixed',
-    top: 0,
-    left: sidebarOpen ? 0 : undefined,
-    height: '100vh',
-    width: sidebarCollapsed ? '72px' : 'var(--sidebar-width)',
-    background: 'var(--bg-secondary)',
-    borderRight: '1px solid var(--border-color)',
-    display: 'flex',
-    flexDirection: 'column',
-    transition: 'width 0.25s ease, left 0.25s ease',
-    zIndex: 50,
-    backdropFilter: 'blur(20px)',
-    overflowX: 'hidden',
-    overflowY: 'auto',
-  };
-
   return (
-    <aside style={sidebarStyle}>
-      {
+    <aside className={`app-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${sidebarOpen ? 'mobile-open' : ''}`}>
       <div style={{ 
         padding: sidebarCollapsed ? '20px 0' : '20px 16px', 
         borderBottom: '1px solid var(--border-color)', 
@@ -83,13 +64,13 @@ export default function Sidebar() {
         gap: sidebarCollapsed ? 16 : 0
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'hidden' }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 0 20px rgba(99,102,241,0.3)' }}>
-            <Rocket size={18} color="white" />
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Rocket size={16} color="white" />
           </div>
           {!sidebarCollapsed && (
             <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontWeight: 800, fontSize: '1rem', background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>DevPilot</div>
-              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 500, letterSpacing: '0.05em' }}>AI PLATFORM</div>
+              <div style={{ fontWeight: 600, fontSize: '0.95rem', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>DevPilot</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 500, letterSpacing: '0.04em' }}>Workspace</div>
             </div>
           )}
         </div>
@@ -98,28 +79,24 @@ export default function Sidebar() {
         </button>
       </div>
 
-      {
       <div style={{ flex: 1, padding: '12px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {
         <NavSection label="Main" collapsed={sidebarCollapsed}>
           {navMain.map(item => (
             <SidebarNavItem key={item.to} {...item} collapsed={sidebarCollapsed} />
           ))}
         </NavSection>
 
-        {
         {!sidebarCollapsed && (
           <button
             onClick={() => navigate('/projects?new=true')}
-            style={{ margin: '8px 4px', padding: '10px 14px', background: 'rgba(99,102,241,0.1)', border: '1px dashed rgba(99,102,241,0.3)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 8, color: '#818cf8', fontSize: '0.82rem', fontWeight: 500, cursor: 'pointer', transition: 'all 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'rgba(99,102,241,0.2)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'rgba(99,102,241,0.1)'}
+            style={{ margin: '8px 4px', padding: '8px 12px', background: 'rgba(16,185,129,0.08)', border: '1px dashed rgba(16,185,129,0.32)', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-primary-light)', fontSize: '0.82rem', fontWeight: 500, cursor: 'pointer', transition: 'all 0.15s' }}
+            onMouseEnter={e => e.currentTarget.style.background = 'rgba(16,185,129,0.16)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'rgba(16,185,129,0.08)'}
           >
             <Plus size={14} /> New Project
           </button>
         )}
 
-        {
         {projectId && (
           <NavSection label="Project" collapsed={sidebarCollapsed}>
             {navProject(projectId).map(item => (
@@ -128,7 +105,6 @@ export default function Sidebar() {
           </NavSection>
         )}
 
-        {
         {!sidebarCollapsed && (
           <div style={{ margin: '8px 4px', padding: '12px 14px', background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08))', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
@@ -140,13 +116,11 @@ export default function Sidebar() {
         )}
       </div>
 
-      {
       <div style={{ padding: '8px 8px', borderTop: '1px solid var(--border-color)' }}>
         {navBottom.map(item => (
           <SidebarNavItem key={item.to} {...item} collapsed={sidebarCollapsed} />
         ))}
 
-        {
         <div style={{ marginTop: 8, padding: sidebarCollapsed ? '8px 4px' : '10px 12px', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg-glass)' }}>
           <div className="avatar avatar-sm" style={{ flexShrink: 0 }}>
             {user?.avatar && user.avatar.length > 500 ? <img src={user.avatar} style={{ width: '100%', height: '100%', borderRadius: '50%' }} onError={(e) => e.target.style.display = 'none'} /> : (user?.name?.[0]?.toUpperCase() || 'U')}

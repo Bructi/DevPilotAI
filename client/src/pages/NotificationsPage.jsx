@@ -1,7 +1,6 @@
-import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Bell, Check, CheckCheck, Trash2, CheckCircle, XCircle } from 'lucide-react';
+import { Bell, Check, CheckCheck, CheckCircle, XCircle } from 'lucide-react';
 import { notificationAPI, teamAPI } from '../services/api';
 import { useNotificationStore } from '../store';
 import { format } from 'date-fns';

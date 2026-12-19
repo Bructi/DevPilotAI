@@ -1,5 +1,4 @@
 import { io } from 'socket.io-client';
-import { useAuthStore } from '../store';
 
 let socket = null;
 

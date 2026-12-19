@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams, Outlet } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
@@ -10,26 +10,35 @@ import { Loader2 } from 'lucide-react';
 import AppLayout from './components/layout/AppLayout';
 
 
-import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import ResetPasswordPage from './pages/auth/ResetPasswordPage';
-import AuthCallback from './pages/auth/AuthCallback';
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const AuthCallback = lazy(() => import('./pages/auth/AuthCallback'));
 
-import DashboardPage from './pages/DashboardPage';
-import ProjectsPage from './pages/projects/ProjectsPage';
-import ProjectDetailPage from './pages/projects/ProjectDetailPage';
-import KanbanBoardPage from './pages/projects/KanbanBoardPage';
-import SprintPlannerPage from './pages/projects/SprintPlannerPage';
-import { TeamPage, AnalyticsPage, AIAssistantPage, DocumentsPage } from './pages/projects/ProjectPages';
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const ProjectsPage = lazy(() => import('./pages/projects/ProjectsPage'));
+const ProjectDetailPage = lazy(() => import('./pages/projects/ProjectDetailPage'));
+const KanbanBoardPage = lazy(() => import('./pages/projects/KanbanBoardPage'));
+const SprintPlannerPage = lazy(() => import('./pages/projects/SprintPlannerPage'));
+const TeamPage = lazy(() => import('./pages/projects/ProjectPages').then(m => ({ default: m.TeamPage })));
+const AnalyticsPage = lazy(() => import('./pages/projects/ProjectPages').then(m => ({ default: m.AnalyticsPage })));
+const AIAssistantPage = lazy(() => import('./pages/projects/ProjectPages').then(m => ({ default: m.AIAssistantPage })));
+const DocumentsPage = lazy(() => import('./pages/projects/ProjectPages').then(m => ({ default: m.DocumentsPage })));
 
-import TeamsPage from './pages/TeamsPage';
-import WhiteboardFullscreenPage from './pages/WhiteboardFullscreenPage';
-import NotificationsPage from './pages/NotificationsPage';
-import SettingsPage from './pages/SettingsPage';
-import ProfilePage from './pages/ProfilePage';
-import NotFoundPage from './pages/NotFoundPage';
+const TeamsPage = lazy(() => import('./pages/TeamsPage'));
+const WhiteboardFullscreenPage = lazy(() => import('./pages/WhiteboardFullscreenPage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+const PageFallback = () => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+    <Loader2 size={24} className="animate-spin" style={{ color: 'var(--color-primary)' }} />
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -82,7 +91,7 @@ const ProjectLayout = () => {
 };
 
 export default function App() {
-  const { theme, setTheme } = useUIStore();
+  const { theme } = useUIStore();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -108,8 +117,8 @@ export default function App() {
             error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
           }}
         />
+        <Suspense fallback={<PageFallback />}>
         <Routes>
-          {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
@@ -117,7 +126,6 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
 
-          {
           <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="teams" element={<TeamsPage />} />
@@ -140,6 +148,7 @@ export default function App() {
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </Router>
     </QueryClientProvider>
   );
